@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>胡烤蝦烤：限時訂單</title>
+<title>胡烤蝦烤</title>
 <meta name="claude:search" content="胡烤蝦烤限時訂單版，一款 3D 烤肉小遊戲，可單人、和電腦玩，或最多 4 人連線。玩家操控隨機抽到的食材（菲力牛排、骰子牛、雞翅、松阪豬、蛤蜊、草蝦、棉花糖、櫛瓜、甜不辣、香腸）在炭火烤網上移動、翻面、滾動，55 秒內依顧客訂單烤到剛好，結算 0 到 3 顆星和顧客表情。Timed grilling browser game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <script>
@@ -87,7 +87,7 @@ const CONFIG = {
     labelLift: 52, // 名字浮在肉上方多少像素
   },
 
-  // ── 電腦玩家（bot，只用在本機測試模式）───────────────────────
+  // ── 電腦玩家（bot，用在電腦模式）───────────────────────
   bots: {
     mistakes: 0.05, // 「拚最高分」的 bot 判斷熟度會差多少。0 = 每次都很準，調大：比較常失手、比較好贏
     thinkSeconds: 0.5, // 「拚最高分」的 bot 每隔幾秒重新找一次好位置。調大：反應比較慢
@@ -165,12 +165,12 @@ const CONFIG = {
 
   // ── 第一人稱開場 ────────────────────────────────────────
   intro: {
-    seconds: 2.6, // 一打開遊戲，貼著烤網看肉和炭火幾秒。0 = 不要開場
+    seconds: 2.6, // 貼著烤網看肉和炭火的特寫，鏡頭從近到遠要幾秒（選單的背景也是用這個特寫）
     blendSeconds: 1.1, // 從貼近烤網拉到遊玩視角花幾秒。調大：拉得更慢、更平滑
     height: 1.15, // 鏡頭離烤網幾公分。調小：更貼近烤網
     showMeat: true, // true = 鏡頭在肉的正後方，看得到肉；false = 完全第一人稱，看不到自己
     fov: 62, // 鏡頭廣角程度。調大：畫面更誇張、更有壓迫感
-    everyRound: false, // true = 每一局都播，false = 只有進入遊戲的第一局播
+    everyRound: false, // true = 每一局都先播特寫，false = 只有從選單開始時，鏡頭從特寫拉高
   },
 
   // ── 打光（好看主要靠這裡）──────────────────────────────────
@@ -771,6 +771,331 @@ const CONFIG = {
     // 之後的食材加在這裡
   ],
 };
+/* ── 英文版的文字 ─────────────────────────────────────────────
+   左邊是遊戲裡的中文，右邊是切換成英文時顯示的字。
+   改英文：直接改右邊。改中文：上面 CONFIG 的字改了之後，這裡左邊也要改成一模一樣，英文版才找得到。
+   找不到的字，英文版會直接顯示中文。{0}、{1} 會換成數字或名字，請保留。 */
+const ENGLISH = {
+  // 選單
+  胡烤蝦烤: "Grillin' Around",
+  '你就是那塊肉。烤到剛剛好！': 'You are the meat. Get cooked just right!',
+  單人模式: 'Solo',
+  電腦模式: 'Vs Computer',
+  多人模式: 'Multiplayer',
+  自己慢慢練火候: 'Work on your sizzle',
+  和電腦玩家比分數: 'Out-grill the bots',
+  '和朋友連線，最多 4 人': 'Online with friends, up to 4',
+  靜音: 'Mute',
+  開聲音: 'Unmute',
+  選單: 'Menu',
+  離開: 'Leave',
+  '確定？': 'Sure?',
+  返回: 'Back',
+
+  // 電腦模式的設定
+  '和電腦玩家一起烤，看誰分數最高。': 'Grill against the bots. Best score wins.',
+  對手: 'Rivals',
+  '1 個': '1 bot',
+  '2 個': '2 bots',
+  '3 個': '3 bots',
+  食材: 'Food',
+  開始: 'Start',
+  測試選項: 'Testing options',
+  電腦行為: 'Behavior',
+  '不倒數，慢慢測': 'No timer',
+  '蛤蜊一開始就全開，熱汁會補充': 'Clams start open with refilling juice',
+  站著不動: 'Stand still',
+  隨機亂走: 'Wander',
+  '主動推我、疊我': 'Come and get me',
+  拚最高分: 'Play to win',
+  不動: 'Still',
+  亂走: 'Wander',
+  推我疊我: 'Hunt',
+  拚高分: 'Win',
+  結算: 'Finish',
+  電腦玩家的行為: 'Bot behavior',
+  隨機: 'Surprise me',
+  '隨機，可以疊的 6 種': 'Random, 6 stackable foods',
+  '隨機，全部 10 種': 'Random, all 10 foods',
+  '{0}（不可疊）': '{0} (no stacking)',
+
+  // 多人連線
+  和朋友一起烤: 'Grill with friends',
+  名字: 'Name',
+  '最多 10 個字': 'Up to 10 letters',
+  建立房間: 'Create a room',
+  '朋友的 5 位數房號': '5-digit room code',
+  加入: 'Join',
+  房號: 'Room code',
+  邀請朋友: 'Invite',
+  離開房間: 'Leave room',
+  等人加入: 'Waiting for a friend',
+  主機: 'Host',
+  你: 'You',
+  '、': ', ',
+  '開始（{0} 人）': 'Start ({0})',
+  '他們正在烤，這局結束後你就能加入。': "They're mid-grill. You're in next round.",
+  '等主機按「開始」。': 'Waiting for the host to start.',
+  '正在建立房間……': 'Creating a room…',
+  '正在加入房間……': 'Joining the room…',
+  '房號是 5 個數字。': 'A room code is 5 digits.',
+  '輸入名字，再按「加入」。': 'Enter your name, then tap Join.',
+  '來玩胡烤蝦烤！房號 {0}': "Come play Grillin' Around! Room {0}",
+  '已複製，貼給朋友就能加入': 'Copied! Paste it to your friends.',
+  '請把房號 {0} 告訴朋友': 'Tell your friends: room {0}',
+  '{0} 加入了': '{0} joined',
+  '{0} 離開了': '{0} left',
+  '玩家{0}': 'Player {0}',
+  '主機沒有回應，等待中……': 'The host went quiet. Waiting…',
+  '主機離開了，房間已關閉': 'The host left, so the room closed',
+  和主機斷線了: 'Lost connection to the host',
+  '找不到這個房號，請確認數字，也請主機不要關掉遊戲。': "Can't find that room. Check the code, and make sure the host still has the game open.",
+  '這個房間已經滿了。': 'That room is full.',
+  '你和主機的遊戲版本不同，請兩邊都重新整理。': 'You and the host have different versions. Please both refresh.',
+  '房間已經關閉了。': 'That room has closed.',
+  '找到房間了，但是連不進去。可能是其中一方的網路擋住直接連線，請換成同一個 Wi-Fi 或換一個網路再試。':
+    "Found the room but couldn't get in. A network may be blocking direct connections. Try the same Wi-Fi or a different network.",
+  '下載不到連線工具，請檢查網路。': "Couldn't load the connection tool. Check your internet.",
+  '連不上連線服務。請檢查網路再試一次。如果你是在 Claude 的預覽裡玩，這裡不能多人連線，請改用 GitHub Pages 的網址，或直接打開 index.html。':
+    "Couldn't reach the connection service. Check your internet and try again. Multiplayer doesn't work inside the Claude preview: use the GitHub Pages address or open index.html directly.",
+
+  // 遊玩中
+  移動搖桿: 'Move',
+  '在畫面上滑動，往哪邊滑就往哪邊滾': 'Swipe to roll that way',
+  起鍋: 'Serve',
+  翻面: 'Flip',
+  旋轉: 'Spin',
+  蓄力: 'Charge',
+  噴汁: 'Squirt',
+  噴完了: 'Empty',
+  翻開: 'Flip!',
+  掙脫: 'Escape',
+  '方向鍵或 WASD 滾一格，往哪邊滾，那一面就朝下': 'Arrow keys or WASD to roll. The side you roll toward lands face down',
+  'WASD 或方向鍵移動，按住空白鍵旋轉': 'WASD or arrows to move, hold Space to spin',
+  'WASD 或方向鍵移動，按住空白鍵蓄力，放開衝撞': 'WASD or arrows to move, hold Space to charge, let go to ram',
+  'WASD 或方向鍵移動，打開後按空白鍵噴汁': 'WASD or arrows to move, Space to squirt once open',
+  'WASD 或方向鍵移動，空白鍵翻面（按住跳更高）': 'WASD or arrows to move, Space to flip (hold to jump higher)',
+  離開烤網: 'Off the grill',
+  '被 {0} 塊壓住了，狂按翻轉！': 'Squashed by {0}! Mash Flip!',
+  '黏住了，連按「掙脫」分開！': 'Stuck! Mash Escape!',
+  '被擠住了，連按「掙脫」跳出去！': 'Boxed in! Mash Escape!',
+  '疊在別人上面，底面不會熟': "On top: you're not cooking",
+  '被撞飛了！': 'Rammed!',
+  '打開了，可以噴汁！': 'Open! Squirt away!',
+  被壓: 'squashed',
+  黏住: 'stuck',
+  被擠住: 'boxed in',
+  在上面: 'on top',
+  '燒焦了！': 'Burnt!',
+  '快焦了！': 'About to burn!',
+  '快焦了，離開中心！': 'About to burn! Leave the center!',
+  '滑落了！': 'Dropped!',
+  '快滑落了，離開中心！': 'Slipping! Leave the center!',
+  開始下垂了: 'Starting to droop',
+  '膨到最大，很容易焦！': 'Fully puffed, burns fast!',
+  快膨到最大了: 'Almost fully puffed',
+  '被熱汁噴到，瞬間升溫！': 'Hit by hot juice!',
+  '起火了，快離開！': 'Fire! Move!',
+  '站太久，快起火了！': 'Too long in one spot!',
+  '油脂讓火變大了，換個位置！': 'Grease fire growing. Move!',
+
+  // 結算
+  '{0}想吃{1}': '{0} wants {1}',
+  '{0}要的是：{1}，{2}': '{0} wanted: {1}, {2}',
+  '訣竅：{0}': 'Tip: {0}',
+  '{0} 顆星': '{0} stars',
+  分: 'pts',
+  '{0} 分': '{0} pts',
+  '第 {0} 名': 'No. {0}',
+  '獲勝！': 'You win!',
+  '同分時，越接近目標熟度的排前面': 'Ties go to whoever was closest to the order',
+  再來一單: 'Next order',
+  再來一局: 'Play again',
+  回大廳: 'Lobby',
+  等主機開下一局: 'Waiting for host',
+  '{0}，0 分': '{0}, 0 pts',
+  '燒焦扣 {0} 分': 'Burnt: -{0} pts',
+  滑落到烤網上了: 'Dropped on the grill',
+  '{0}燒焦': '{0} burnt',
+  '有 {0}%': '{0}%',
+  燒焦: 'Burnt',
+  上色不均勻: 'Uneven',
+  上色不夠: 'Too pale',
+  顏色太深: 'Too dark',
+  不夠: 'Pale',
+  剛好: 'Perfect',
+  太深: 'Dark',
+  不夠熟: 'Undercooked',
+  剛剛好: 'Perfect',
+  太熟了: 'Overcooked',
+  均勻金黃: 'Even golden',
+  蝦殼香紅: 'Shell nice and red',
+  輕微裂開: 'Just split',
+  '第 {0} 面': 'Side {0}',
+  正面: 'Front',
+  背面: 'Back',
+  內芯: 'Inside',
+  正面雞皮: 'Front skin',
+  背面雞皮: 'Back skin',
+  骨邊肉熟度: 'By the bone',
+  右側蝦殼: 'Right shell',
+  左側蝦殼: 'Left shell',
+  各部位熟度: 'Inside',
+  開殼進度: 'Opening',
+  翅中: 'Flat',
+  翅尖: 'Tip',
+  蝦尾: 'Tail',
+  蝦身: 'Body',
+  蝦頭: 'Head',
+  緊閉: 'Shut',
+  小縫: 'Ajar',
+  大縫: 'Half open',
+  全開: 'Wide open',
+  縮水: 'Shrunk',
+
+  // 電腦玩家的名字
+  阿炭: 'Ash',
+  小辣: 'Spicy',
+  火哥: 'Blaze',
+
+  // 食材、招式
+  菲力牛排: 'filet steak',
+  骰子牛: 'steak cubes',
+  帶骨雞翅: 'chicken wings',
+  松阪豬: 'pork jowl',
+  蛤蜊: 'clams',
+  草蝦: 'tiger prawns',
+  棉花糖: 'marshmallows',
+  櫛瓜片: 'zucchini',
+  甜不辣: 'fish cakes',
+  香腸: 'sausages',
+  '滴油會讓火變大，記得換位置。': 'Dripping fat feeds the fire. Keep moving.',
+  '往哪邊滾，那一面就朝下。': 'The side you roll toward lands face down.',
+  '停 5 秒會起火，翅尖最怕焦。': 'Sit 5 seconds and you catch fire. Mind the tip.',
+  '薄薄的，熟得快也焦得快。': 'Thin: cooks fast, burns fast.',
+  '打開後可以「噴汁」一次。': 'Once open, you get one Squirt. ',
+  '可以噴焦對手！': 'Scorch a rival!',
+  '蝦頭靠近大火，蝦尾離遠一點。': 'Head near the fire, tail away from it.',
+  '一直按「旋轉」，滑落就 0 分。': 'Keep holding Spin. Drop and you score 0. ',
+  '碰到別人會黏住！': 'Touch a rival and you stick!',
+  '先小火烤軟，再大火上色。': 'Soften on low heat, then brown on high.',
+  '膨到最大後，很快就焦。': 'Once fully puffed, it burns fast.',
+  '停 3 秒起火，「蓄力」能衝撞。': 'Sit 3 seconds and you catch fire. Charge to ram. ',
+  '撞飛對手吧！': 'Send them flying!',
+
+  // 熟度（結算才揭曉）、遊玩時的短提示、訣竅
+  三分熟: 'medium rare',
+  五分熟: 'medium',
+  七分熟: 'medium well',
+  全熟: 'well done',
+  '熟透、皮金黃': 'cooked through, golden skin',
+  剛好全開: 'just opened',
+  全開後肉縮水: 'opened, then shrunk',
+  均勻熟透: 'cooked evenly',
+  '熟透、兩面金黃': 'soft inside, golden outside',
+  兩面金黃: 'golden on both sides',
+  每面微微裂開: 'skin just split all over',
+  心裡還紅通通: 'Still blushing inside',
+  中間粉粉嫩嫩: 'Pretty in pink',
+  只剩一絲粉紅: 'Just a hint of pink',
+  金磚藏一絲粉紅: 'Gold, a hint of pink',
+  裡外都不准紅: 'No pink anywhere',
+  '皮金黃，骨邊熟透': 'Gold skin, done to bone',
+  '兩面金，熟到底': 'Gold and done',
+  '門全開，肉胖胖': 'Wide open, plump',
+  '開門後，等肉縮小': 'Open, then shrink',
+  從頭紅到尾: 'Red head to tail',
+  一朵金色的雲: 'A golden cloud',
+  '兩面金，心軟軟': 'Gold with a soft heart',
+  '膨膨的，兩面金': 'Puffy and golden',
+  皮笑到微微裂開: 'Skin cracks a smile',
+  '中間大火，每面約 6 秒，再躲到最外圈。': 'About 6s a side in the hot center, then hide at the edge.',
+  '中間大火每面約 6 秒，再到中圈每面約 7 秒。': 'About 6s a side in the hot center, then 7s a side halfway out.',
+  '中間大火每面約 6 秒，再到中圈每面約 14 秒。': 'About 6s a side in the hot center, then 14s a side halfway out.',
+  '中間大火，每面約 3 秒，六面滾一輪，再到中圈慢慢滾。': 'Hot center, 3s on each of the 6 sides, then roll slowly halfway out.',
+  '中間大火，每面約 3 秒，六面滾一輪，再到中圈多滾幾輪。': 'Hot center, 3s on each of the 6 sides, then a few more laps halfway out.',
+  '中間大火每面約 7 秒，再到中圈每面約 6 秒。': 'About 7s a side in the hot center, then 6s a side halfway out.',
+  '中間大火，每面約 6 秒就好，再躲到最外圈。': 'Just 6s a side in the hot center, then hide at the edge.',
+  '最大火約 26 秒會全開，再躲到最外圈停住。': 'Opens after about 26s at full heat, then hide at the edge.',
+  '最大火約 33 秒，全開後肉會縮水，再躲到最外圈。': 'About 33s at full heat: it opens, then shrinks. Then hide at the edge.',
+  '蝦頭朝中間大火，每面約 22 秒。': 'Head toward the hot center, about 22s a side.',
+  '中間大火，一直轉約 25 秒，再躲到最外圈。': 'Spin nonstop in the hot center for about 25s, then hide at the edge.',
+  '先在中圈每面約 18 秒，再到中間大火每面約 6 秒。': 'About 18s a side halfway out, then 6s a side in the hot center.',
+  '中間大火，每面約 9 秒，再躲到最外圈。': 'About 9s a side in the hot center, then hide at the edge.',
+  '中間大火，每面約 3 秒就滾下一面，滾到每面都裂開。': 'Hot center, roll every 3s or so until every side splits.',
+
+  // 動物顧客：點餐
+  獅子: 'Lion',
+  海獺: 'Otter',
+  矮袋鼠: 'Quokka',
+  烏鴉: 'Crow',
+  棕熊: 'Bear',
+  狐狸: 'Fox',
+  '外面焦香，裡面要像剛追到的！': 'Seared outside. Inside, like I just caught it!',
+  '切開還會臉紅的那種！': 'Cut it open and it should still blush!',
+  '外皮金黃，心要像晚霞一樣紅。': 'Golden crust, heart red as a sunset.',
+  '別太野，也別太乖，中間粉粉的！': 'Not too wild, not too tame. Pink in the middle!',
+  '切開要像我鼻子一樣粉嫩！': 'Inside, make it as pink as my nose!',
+  '一半熱情，一半冷靜，中間粉粉的。': 'Half passion, half chill, all pink in the middle.',
+  '我今天走斯文路線，只留一絲粉紅。': "I'm being classy today. Just a whisper of pink.",
+  '快熟透了，但還有一點點害羞。': 'Almost done, but still a tiny bit shy.',
+  '粉紅只准剩一條線，像夕陽快沉下去。': 'One thin line of pink, like the last of the sunset.',
+  '六面都要香，心裡只留一絲粉紅。': 'All six sides toasty, one hint of pink inside.',
+  '我要金磚，裡面偷藏一絲粉紅。': 'Gold bricks, please. Hide a little pink inside.',
+  '醫生叫我別吃紅的，裡外都要熟！': 'Doctor says no red meat. So: no red at all!',
+  '金磚要實心的，一點粉紅都不要。': 'Solid gold bricks. Not one speck of pink.',
+  '皮要跟我的鬃毛一樣金，骨邊熟透！': 'Skin as golden as my mane, done to the bone!',
+  '皮要像蜂蜜一樣金，骨頭邊也要熟！': 'Skin like honey, and cooked right to the bone!',
+  '皮要金、骨邊要熟，我就不偷雞了。': "Golden skin, done to the bone, and I'll quit raiding henhouses.",
+  '別問我是不是同類。皮金黃，骨邊熟！': "Don't ask if we're related. Golden skin, done to the bone!",
+  '兩面金黃，裡面不准臉紅！': 'Gold on both sides, and no blushing inside!',
+  '金得像我的尾巴，裡面要熟到底。': 'Gold like my tail, and done all the way through.',
+  '兩面亮金色，熟到底，我要叼走！': "Shiny gold, fully done. I'm stealing it!",
+  '門一全開就停！肉要胖得像我的肚子。': 'Stop the moment it opens! Keep it plump like my belly.',
+  '大門全開，肉還胖胖的，就是現在！': 'Doors wide open, still chubby. Now!',
+  '等它把門全打開，趁肉還胖就給我。': "Wait till the door's wide open, then grab it while it's plump.",
+  '開門後再等一下，肉要縮得小小 QQ 的！': "After it opens, wait a bit. I like 'em small and chewy!",
+  '開了門別急，等肉皺成小老頭。': "It's open? No rush. Let it wrinkle like a tiny grandpa.",
+  '從頭紅到尾，像剛泡完溫泉！': 'Red from head to tail, fresh from the hot tub!',
+  '全身紅通通，頭跟尾不准偏心。': 'Red all over. No favorites between head and tail.',
+  '外面金得像蜂蜜，裡面軟得像我的床！': 'Golden as honey outside, soft as my bed inside!',
+  '我要一朵曬成金色的雲，別掉下來。': "One suntanned cloud, please. Don't let it fall.",
+  '兩面曬成金黃色，心要軟綿綿！': 'Tan both sides, keep the heart all squishy!',
+  '外面金金的，中間軟到我笑出來！': 'Golden outside, so soft inside it makes me giggle!',
+  '兩面帶金斑，中間要軟綿綿。': 'Gold freckles on both sides, mushy middle.',
+  '膨得像我漂在海上的肚子，兩面金黃！': 'Puffed like my floating belly, gold on both sides!',
+  '膨膨的、兩面金，像我剛吹乾的尾巴！': 'Golden and fluffy, like my tail after a blow-dry!',
+  '膨到最得意的那一刻，兩面金黃就停。': 'Stop at peak puff, gold on both sides.',
+  '皮要笑到裂一點點，別笑到焦掉！': 'Make the skin crack a smile, not burn up laughing!',
+  '每一面的皮都要「啪」，裂開一點點！': 'I want a little SNAP on every side!',
+  '皮要微微裂開，像在偷笑。': 'Skin split just a bit, like a sneaky grin.',
+
+  // 動物顧客：結算（0、1、2、3 顆星）
+  '吼！我寧願去啃樹皮！': "Roar! I'd rather chew bark!",
+  '哼，勉強塞牙縫。': "Hmph. It'll fill a gap in my teeth.",
+  '不錯，本王很滿意。': 'Not bad. The king is pleased.',
+  '吼吼吼！封你當御廚！': 'ROAR! I name you Royal Chef!',
+  '我要拿石頭敲你的攤子！': "I'm getting my rock. Watch your stall!",
+  '我先拿去海裡洗一洗……': 'Let me just rinse this in the sea…',
+  '好吃！我抱著它漂一下。': "Yum! I'll float around hugging it.",
+  '好吃到在海上轉三圈！': 'So good I did three barrel rolls!',
+  '我第一次笑不出來……': "First time I can't smile…",
+  '我還在笑，但有點勉強。': "I'm still smiling. Barely.",
+  '嘿嘿，好吃，來自拍一張！': 'Hehe, yummy! Selfie time!',
+  '今天是我笑得最開心的一天！': 'Biggest smile of my whole life!',
+  '我什麼都吃，但這個不行。': 'I eat anything. Not this.',
+  '嘎，我撿過更好吃的。': "Caw. I've had better from a bin.",
+  '嘎嘎！這個我要藏起來。': "Caw caw! I'm stashing this one.",
+  '嘎！我最亮的鈕扣送你！': 'CAW! Take my shiniest button!',
+  '我還是回去冬眠好了。': "I'm going back to hibernation.",
+  '是肚子太餓才吃的喔。': "I only ate it because I'm starving.",
+  '好吃，抱一個！': 'Yummy! Bear hug!',
+  '太好吃了，我不冬眠了！': 'So good I cancelled winter!',
+  '這種騙術，連我都不敢用。': "Even I wouldn't pull a trick like this.",
+  '老實說，差了一點點。': 'Honestly? Just a bit off.',
+  '不賴嘛，尾巴都搖了。': "Not bad. My tail's wagging.",
+  '好吃到我說不出謊話！': "So good I can't even lie about it!",
+};
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
@@ -785,13 +1110,21 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 /* 依目前狀態決定顯示哪些畫面 */
-.hud,.play,#ready,#title,#result{display:none}
-[data-state=title] #title,[data-state=result] #result,[data-state=ready] #ready,[data-state=play] .play{display:grid}
+.hud,.play,#ready,#title,#result,#menu{display:none}
+[data-state=title] #title,[data-state=result] #result,[data-state=ready] #ready,[data-state=play] .play,[data-state=menu] #menu{display:grid}
 :is([data-state=ready],[data-state=play]) .hud{display:block}
 /* 載入中 */
 #title{position:absolute;inset:0;place-content:center;text-align:center;padding:24px;animation:late .3s 1.5s backwards}@keyframes late{from{opacity:0}}
 .big{min-height:56px;padding:0 36px;border-radius:14px;background:var(--yel);color:var(--ink);font-weight:900;font-size:20px;box-shadow:0 5px 0 #b8860b}
 .big:active{translate:0 3px}.big:disabled{opacity:.7}
+/* 開始選單：疊在肉的特寫上 */
+#menu{position:absolute;inset:0;z-index:5;grid-template-rows:1fr auto auto;justify-items:center;gap:14px;padding:calc(26px + var(--st)) var(--sr) calc(18px + var(--sb)) var(--sl);background:linear-gradient(#1a0705e6,#1a070500 34%,#1a070500 52%,#1a0705e6 78%);pointer-events:none}#menu button{pointer-events:auto}
+#menu header{text-align:center;text-shadow:0 2px 0 #2a0d08,0 3px 18px #000}#menu h1{font-size:clamp(52px,17vw,88px);font-weight:900;line-height:1.05;color:var(--yel);letter-spacing:.02em;text-wrap:balance}#menu header p{font-size:18px;font-weight:700;margin-top:8px}
+#menu nav{display:grid;gap:10px;width:min(380px,100%)}#menu nav button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;text-align:left;min-height:64px;padding:8px 20px;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #b9a27c}
+#menu nav b{font-size:22px;font-weight:900;white-space:nowrap}#menu nav span{font-size:14px;font-weight:500;text-align:right;line-height:1.3}#menu nav #modeSolo{background:var(--yel);box-shadow:0 5px 0 #b8860b}#menu nav button:active{translate:0 3px}
+#menu footer{display:flex;gap:10px}#menu footer button{min-height:44px;padding:0 18px;border-radius:12px;background:#2a100bd9;font-weight:700}
+#labTest summary{font-weight:700;min-height:36px;line-height:36px;cursor:pointer}#labTest div{display:grid;gap:8px}
+:lang(en) #menu h1{font-size:clamp(44px,14vw,76px)}:lang(en) #flip{font-size:23px}:lang(en) #briefHow{font-size:20px}:lang(en) #room label{grid-template-columns:3.6em 1fr}
 /* 訂單與倒數 */
 #order{position:absolute;top:calc(12px + var(--st));left:var(--sl);max-width:calc(50% - 60px);pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000}
 #temp{font-size:28px;font-weight:900;line-height:1.1;color:var(--yel);font-variant-numeric:tabular-nums}#temp.up{color:#ff7a45}#want{font-weight:900;font-size:16px;line-height:1.4}
@@ -810,7 +1143,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #modes button,#finish{min-height:44px;padding:0 12px;border-radius:10px;background:#2a100bd9;font-size:14px;font-weight:700;white-space:nowrap}#modes [aria-pressed=true]{background:var(--yel);color:var(--ink)}
 #finish{position:absolute;left:50%;translate:-50%;top:calc(90px + var(--st));place-content:center;background:var(--red)}
 [data-lab=off] #modes{display:none!important}[data-lab=on] #keys{display:none!important}
-#lab{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:12px;background:#1a0705d9}
+#lab{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow:auto;padding:12px;background:#1a0705d9}
 #lab>div{width:min(420px,100%);display:grid;gap:10px;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 20px;color-scheme:light}
 #lab h2{font-size:22px;font-weight:900;line-height:1.2}#lab p{font-size:14px}
 #lab label{display:grid;grid-template-columns:5.5em 1fr;align-items:center;font-weight:700}#lab .check{grid-template-columns:auto 1fr;gap:10px;min-height:32px}#lab .check input{width:22px;height:22px;accent-color:var(--red)}
@@ -823,7 +1156,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #room h2{font-size:24px;font-weight:900;line-height:1.2}#room label{display:grid;grid-template-columns:3em 1fr;align-items:center;font-weight:700}
 #room :is(input,select){font:inherit;font-size:17px;min-height:48px;width:100%;padding:0 12px;border:2px solid #c9b48a;border-radius:10px;background:#fffaf0;color:inherit;user-select:text;-webkit-user-select:text}#room :is(input,select):focus-visible{outline:3px solid var(--red)}
 #joinForm{display:grid;grid-template-columns:1fr auto;gap:10px}#room #code{font-variant-numeric:tabular-nums;font-weight:700}#join{padding:0 22px;border-radius:12px;background:var(--red);color:var(--paper);font-weight:900}#room button:disabled{opacity:.5}
-#netMsg{font-size:15px;font-weight:700;color:var(--red);min-height:1.5em}#others{display:grid;grid-template-columns:1fr auto;gap:10px}:is(#toLab,#roomClose,#quit,#share){min-height:44px;padding:0 14px;border-radius:12px;background:#e7d6b0;font-weight:700}
+#netMsg{font-size:15px;font-weight:700;color:var(--red);min-height:1.5em}:is(#roomClose,#quit,#share){min-height:44px;padding:0 14px;border-radius:12px;background:#e7d6b0;font-weight:700}
 #codeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}#codeBig{display:block;font-size:42px;font-weight:900;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--red);user-select:text;-webkit-user-select:text}
 #members{display:grid;gap:6px}#members li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;font-size:18px;font-weight:700}#members b{display:grid;place-content:center;height:32px;border-radius:8px}#members em{font-style:normal;font-size:14px}#members .empty{opacity:.45;font-weight:500}#waiting{font-weight:700}
 #toast,#stall{position:absolute;left:50%;translate:-50%;top:calc(76px + var(--st));z-index:7;background:var(--paper);color:var(--ink);font-weight:700;border-radius:10px;padding:6px 16px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 24px)}#stall{top:calc(120px + var(--st));background:var(--red);color:var(--paper)}
@@ -871,8 +1204,11 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #penalty{color:var(--red);font-weight:900}
 #again{background:var(--red);color:var(--paper);box-shadow:0 4px 0 var(--deep)}
 @media(hover:none){#keys{display:none!important}[data-state=play][data-kind=cube]:not([data-stuck=true]) #swipe{display:block}}
+/* 橫向：選單在左邊，肉在右邊 */
+@media(orientation:landscape){#menu{grid-template-columns:minmax(0,420px);grid-template-rows:auto auto auto;align-content:center;justify-content:start;justify-items:start;padding-left:calc(var(--sl) + 4vw);background:linear-gradient(90deg,#1a0705f2,#1a0705b8 38%,#1a070500 62%)}#menu header{text-align:left}#menu h1{font-size:clamp(46px,7vw,92px)}:lang(en) #menu h1{font-size:clamp(38px,5.6vw,72px)}}
 /* 手機橫向 */
 @media(max-height:560px) and (orientation:landscape){
+#menu{gap:10px;padding-top:10px;padding-bottom:10px}#menu nav{gap:8px}#menu nav button{min-height:50px}#menu header p{font-size:15px;margin-top:2px}
 #room>div{width:min(620px,100%);padding:12px 18px}#entry,#lobby{gap:8px}#codeBig{font-size:34px}#members{grid-template-columns:1fr 1fr}#hostOnly{grid-template-columns:1fr 1fr;align-items:center}#room .big{min-height:48px}
 #lab>div{width:min(640px,100%);grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 16px}#lab :is(h2,p,#labGo){grid-column:1/-1}#lab p{display:none}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(76px + var(--st))}
 #temp{font-size:25px}#want{font-size:15px}#clock{width:62px;height:62px}#time{font-size:27px}
@@ -883,7 +1219,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 @media(orientation:portrait){
 #modes{bottom:auto;top:calc(68px + var(--st));gap:4px}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(118px + var(--st))}
 #ready{grid-template-columns:76px minmax(0,1fr) auto;gap:12px;padding-bottom:44px}#briefName{font-size:18px}#briefHow{font-size:19px;padding:8px 11px}#briefMove{font-size:13px;letter-spacing:-.02em}#count{font-size:46px}
-#order{top:calc(6px + var(--st));max-width:calc(50% - 34px)}#temp{font-size:25px}#want{font-size:13px;white-space:nowrap}#clock{top:calc(5px + var(--st));width:56px;height:56px;border-width:4px}#time{font-size:25px}#corner{top:calc(11px + var(--st))}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}
+#order{top:calc(6px + var(--st));max-width:calc(50% - 34px)}#temp{font-size:25px}#want{font-size:13px;white-space:nowrap}:lang(en) #briefHow{font-size:17px}:lang(en) #want{white-space:normal;line-height:1.2}#clock{top:calc(5px + var(--st));width:56px;height:56px;border-width:4px}#time{font-size:25px}#corner{top:calc(11px + var(--st))}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}
 #alert{bottom:calc(172px + var(--sb));font-size:16px}
 #result{right:auto;left:50%;top:auto;bottom:calc(12px + var(--sb));translate:-50%;width:min(430px,calc(100% - 24px))}}
 @media(orientation:portrait) and (max-width:759px){#keys{display:none!important}}
@@ -900,36 +1236,40 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
     <div id="order" class="play"><div id="face"></div><p id="temp"></p><p id="want"></p></div>
     <div id="clock"><span id="time"></span></div>
     <div id="corner">
-      <div id="tools"><button id="open">多人</button><button id="mute" aria-pressed="false">靜音</button></div>
+      <div id="tools"><button id="open">選單</button><button id="mute" aria-pressed="false">靜音</button></div>
     </div>
   </div>
   <p id="alert" class="hud" hidden></p>
   <div id="ready"><div id="briefFace"></div><div id="briefText"><h2 id="briefName"></h2><p id="briefHow"></p><p id="briefMove"></p></div><div id="count"></div></div>
   <div id="pad" class="play" aria-label="移動搖桿"><div id="knob"></div></div>
-  <div id="modes" class="play" aria-label="bot 行為"></div><button id="finish" class="play" hidden>結算</button>
+  <div id="modes" class="play" aria-label="電腦玩家的行為"></div><button id="finish" class="play" hidden>結算</button>
   <p id="keys" class="play"></p>
   <p id="swipe">在畫面上滑動，往哪邊滑就往哪邊滾</p>
   <div id="act" class="play"><button id="serve" hidden>起鍋</button><button id="flip"><div id="charge"></div><span id="action">翻面</span></button></div>
 
-  <p id="title">載入中，一直沒動靜的話請檢查網路</p>
+  <p id="title">載入中 Loading…</p>
+  <section id="menu"><header><h1>胡烤蝦烤</h1><p>你就是那塊肉。烤到剛剛好！</p></header>
+    <nav><button id="modeSolo"><b>單人模式</b><span>自己慢慢練火候</span></button><button id="modeLab"><b>電腦模式</b><span>和電腦玩家比分數</span></button><button id="modeRoom"><b>多人模式</b><span>和朋友連線，最多 4 人</span></button></nav>
+    <footer><button id="lang"></button><button id="menuMute" aria-pressed="false">靜音</button></footer></section>
 
   <section id="lab" hidden><div>
-    <h2>本機測試模式</h2><p>不用連線，用和多人連線相同的物理測試。</p>
-    <label>電腦玩家<select id="labBots"><option value="1">1 個</option><option value="2">2 個</option><option value="3">3 個</option></select></label>
-    <label>bot 行為<select id="labMode"></select></label>
+    <h2>電腦模式</h2><p>和電腦玩家一起烤，看誰分數最高。</p>
+    <label>對手<select id="labBots"><option value="1">1 個</option><option value="2">2 個</option><option value="3" selected>3 個</option></select></label>
     <label>食材<select id="labFood"></select></label>
-    <label class="check"><input type="checkbox" id="labEndless"> 不倒數，慢慢測</label>
-    <label class="check"><input type="checkbox" id="labOpen"> 蛤蜊一開始就全開，熱汁會補充</label>
-    <div id="labGo"><button id="labStart" class="big">開始測試</button><button id="close">取消</button></div>
+    <details id="labTest"><summary>測試選項</summary><div>
+      <label>電腦行為<select id="labMode"></select></label>
+      <label class="check"><input type="checkbox" id="labEndless"> 不倒數，慢慢測</label>
+      <label class="check"><input type="checkbox" id="labOpen"> 蛤蜊一開始就全開，熱汁會補充</label></div></details>
+    <div id="labGo"><button id="labStart" class="big">開始</button><button id="close">返回</button></div>
   </div></section>
 
   <section id="room" hidden><div>
     <div id="entry"><h2>和朋友一起烤</h2>
-      <label>名字<input id="nick" maxlength="8" autocomplete="off" placeholder="最多 8 個字"></label>
+      <label>名字<input id="nick" maxlength="10" autocomplete="off" placeholder="最多 10 個字"></label>
       <button id="create" class="big">建立房間</button>
       <form id="joinForm"><input id="code" aria-label="房號" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="朋友的 5 位數房號"><button id="join">加入</button></form>
       <p id="netMsg" role="status"></p>
-      <div id="others"><button id="toLab">和電腦玩（測試模式）</button><button id="roomClose">取消</button></div></div>
+      <button id="roomClose">返回</button></div>
     <div id="lobby" hidden><div id="codeRow"><p>房號<b id="codeBig"></b></p><button id="share">邀請朋友</button></div>
       <ul id="members"></ul>
       <div id="hostOnly"><label>食材<select id="roomFood"></select></label><button id="go" class="big">開始</button></div>
@@ -937,13 +1277,67 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
   </div></section>
   <p id="stall" hidden>主機沒有回應，等待中……</p><p id="toast" role="status" hidden></p>
 
-  <section id="result"><div id="cust"><div id="bigface"></div><div><p id="rank" hidden></p><div id="mine"><div id="stars" role="img"></div><p><b id="points"></b> 分</p></div><p id="react"></p></div></div><ul id="board" hidden></ul><p id="sum"></p><p id="tip" hidden></p><ul id="rows"></ul><p id="penalty" hidden></p><div id="next"><button id="again" class="big">再來一單</button><button id="home">多人</button></div></section>
+  <section id="result"><div id="cust"><div id="bigface"></div><div><p id="rank" hidden></p><div id="mine"><div id="stars" role="img"></div><p><b id="points"></b> <span>分</span></p></div><p id="react"></p></div></div><ul id="board" hidden></ul><p id="sum"></p><p id="tip" hidden></p><ul id="rows"></ul><p id="penalty" hidden></p><div id="next"><button id="again" class="big">再來一單</button><button id="home">選單</button></div></section>
 </div>
 
 <!-- Three.js：免費開源的 3D 函式庫，從公開 CDN 載入，不需要伺服器 -->
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'three';
+
+/* ══════════════════════════════════════════════════════════════
+   中文、英文切換。英文的字寫在最前面的 ENGLISH
+   ══════════════════════════════════════════════════════════════ */
+const lang = {
+  now: 'zh',
+  fixed: [],
+  missing: new Set(),
+  // 第一次打開：手機或電腦是中文就用中文，其他語言用英文。之後記住玩家選的
+  guess() {
+    try {
+      const saved = localStorage.getItem('bbq-lang');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {
+      /* 無痕模式讀不到，沒關係 */
+    }
+    return (navigator.languages?.[0] ?? navigator.language ?? 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  },
+  // 記下網頁裡固定不變的字，切換時一起換
+  collect(root) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const n = walk.currentNode,
+        text = n.data.trim();
+      if (/[\u4e00-\u9fff]/.test(text)) this.fixed.push([text, (s) => (n.data = s)]);
+    }
+    for (const el of root.querySelectorAll('[placeholder],[aria-label]'))
+      for (const a of ['placeholder', 'aria-label'])
+        if (el.getAttribute(a)) {
+          const text = el.getAttribute(a);
+          this.fixed.push([text, (s) => el.setAttribute(a, s)]);
+        }
+  },
+  set(l) {
+    this.now = l;
+    document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant';
+    document.title = tr('胡烤蝦烤');
+    for (const [text, put] of this.fixed) put(tr(text));
+  },
+};
+// 把中文換成目前的語言，{0}、{1} 依序填入後面的內容
+function tr(text, ...values) {
+  let s = text ?? '';
+  if (lang.now === 'en' && s) {
+    if (Object.hasOwn(ENGLISH, s)) s = ENGLISH[s];
+    else if (/[\u4e00-\u9fff]/.test(s)) lang.missing.add(s);
+  }
+  return values.length ? s.replace(/\{(\d)\}/g, (_, i) => values[i]) : s;
+}
+// 玩家的名字：自己取的照原樣，遊戲給的才翻譯
+const showName = (name, online) => {
+  const m = /^玩家(\d)$/.exec(name);
+  return m ? tr('玩家{0}', m[1]) : online ? name : tr(name);
+};
 
 /* ══════════════════════════════════════════════════════════════
    第 2 區：LOOKS，食材的外型與材質（和數值分開，調難度不用看這裡）
@@ -6101,7 +6495,7 @@ class View {
   }
 
   // intro：{ time, blend }，blend 0 = 第一人稱，1 = 遊玩視角
-  frame(dt, { intro } = {}) {
+  frame(dt, { intro, menu } = {}) {
     const U = this.U,
       t = (U.uTime.value += dt),
       L = CONFIG.light,
@@ -6145,9 +6539,13 @@ class View {
       const on = !intro || CONFIG.intro.showMeat || intro.blend > 0.3;
       if (on !== me.shown) me.show((me.shown = on));
     }
+    // 選單的字在左邊（橫向）時，把肉往右移
     this.shake *= Math.exp(-dt * 9);
     const C = this.cam;
     C.fov = pose.fov;
+    const off = menu ? (this.w > this.h ? [-0.2, 0] : [0, 0.1]) : null;
+    if (off) C.setViewOffset(this.w, this.h, off[0] * this.w, off[1] * this.h, this.w, this.h);
+    else if (C.view?.enabled) C.clearViewOffset();
     C.updateProjectionMatrix();
     C.position.set(pose.eye[0] + cos(t * 61) * this.shake * 0.5, pose.eye[1] + sin(t * 70) * this.shake, pose.eye[2]);
     C.lookAt(...pose.aim);
@@ -6711,7 +7109,7 @@ const cleanName = (s, slot) =>
   String(s ?? '')
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '')
     .trim()
-    .slice(0, 8) || `玩家${slot + 1}`;
+    .slice(0, 10) || `玩家${slot + 1}`;
 const unit = (v) => clamp(Number.isFinite(v) ? v : 0, -1, 1);
 
 const net = {
@@ -6887,7 +7285,7 @@ const net = {
   },
   lost(why) {
     this.leave();
-    game.backToSolo(why);
+    game.toMenu(tr(why));
   },
 
   // ---- 傳訊息 -----------------------------------------------------------
@@ -6927,7 +7325,7 @@ const net = {
       this.links.push(link);
       conn.send(JSON.stringify({ t: 'yes', slot }));
       this.announce();
-      game.toast(`${link.name} 加入了`);
+      game.toast(tr('{0} 加入了', showName(link.name, true)));
     });
     const bye = () => link && this.drop(link);
     conn.on('close', bye);
@@ -6939,7 +7337,7 @@ const net = {
     link.conn.close();
     if (link.playing) game.removePlayer(link.slot);
     this.announce();
-    game.toast(`${link.name} 離開了`);
+    game.toast(tr('{0} 離開了', showName(link.name, true)));
   },
   announce() {
     this.members = [
@@ -7074,9 +7472,9 @@ const net = {
         '找到房間了，但是連不進去。可能是其中一方的網路擋住直接連線，請換成同一個 Wi-Fi 或換一個網路再試。',
       library: '下載不到連線工具，請檢查網路。',
     };
-    return (
+    return tr(
       T[e?.type] ??
-      '連不上連線服務。請檢查網路再試一次。如果你是在 Claude 的預覽裡玩，這裡不能多人連線，請改用 GitHub Pages 的網址，或直接打開 index.html。'
+        '連不上連線服務。請檢查網路再試一次。如果你是在 Claude 的預覽裡玩，這裡不能多人連線，請改用 GitHub Pages 的網址，或直接打開 index.html。',
     );
   },
 };
@@ -7382,7 +7780,7 @@ const labels = {
       el.style.setProperty('--c', p.color);
       const mark = document.createElement('b');
       mark.textContent = p.symbol;
-      el.append(mark, p.name, document.createElement('i'));
+      el.append(mark, showName(p.name, !!net.role), document.createElement('i'));
       box.append(el);
       const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       ln.setAttribute('stroke', p.color);
@@ -7412,11 +7810,11 @@ const labels = {
       t.gy = base[1] - lift - (t.p !== game.me ? 0 : stack.length > 1 ? 0 : 14) - t.rank * (t.h + 3);
       const need = host.tapsNeeded(t.p);
       t.el.lastChild.textContent = host.above(t.p).length
-        ? ` 被壓 ${t.p.presses}/${need}`
+        ? ` ${tr('被壓')} ${t.p.presses}/${need}`
         : need
-          ? ` ${host.stuckTo(t.p).length ? '黏住' : '被擠住'} ${t.p.presses}/${need}`
+          ? ` ${tr(host.stuckTo(t.p).length ? '黏住' : '被擠住')} ${t.p.presses}/${need}`
           : t.p.under
-            ? ' 在上面'
+            ? ` ${tr('在上面')}`
             : '';
       t.w = t.el.offsetWidth;
       t.h = t.el.offsetHeight || 24;
@@ -7468,7 +7866,7 @@ const labels = {
 };
 
 /* ══════════════════════════════════════════════════════════════
-   第 14 區：遊戲流程，特寫開場 → 5 秒說明 → 烤 55 秒 → 結算
+   第 14 區：遊戲流程，開始選單 → 5 秒說明 → 烤 55 秒 → 結算
    ══════════════════════════════════════════════════════════════ */
 const game = {
   state: 'title',
@@ -7485,6 +7883,7 @@ const game = {
   frameNo: 0,
   introTime: 0,
   introSeen: false,
+  menuTime: 0,
 
   // 自己那塊肉的身體和熟度
   get body() {
@@ -7501,7 +7900,7 @@ const game = {
   },
 
   // 開新的一局：隨機抽食材、訂單、顧客。lab 是本機測試模式的設定，null = 單人
-  start(foodId, orderName, lab = this.lab) {
+  start(foodId, orderName, lab = this.lab, toMenu = false) {
     if (net.role === 'host') {
       lab = null;
       foodId ||= $('roomFood').value;
@@ -7523,7 +7922,7 @@ const game = {
     const eaters = CONFIG.customers.filter((c) => this.order.says?.[c.id]),
       fresh = eaters.filter((c) => c !== this.customer);
     this.customer = pick(fresh.length ? fresh : eaters.length ? eaters : CONFIG.customers);
-    this.quote = pick(this.order.says?.[this.customer.id] ?? [`我要${this.order.name}！`]);
+    this.quote = pick(this.order.says?.[this.customer.id] ?? [this.order.name]);
     // 主機模擬：單人時只有自己一塊肉，測試模式再加上 bot，用的是同一套物理
     const look = CONFIG.players.list,
       specs = net.role ? net.specs : [{ ...look[0], bot: null }];
@@ -7535,12 +7934,66 @@ const game = {
       net.startRound();
       return;
     }
-    const showIntro = CONFIG.intro.seconds > 0 && (CONFIG.intro.everyRound || !this.introSeen);
-    this.introTime = 0;
     this.introSeen = true;
-    if (showIntro) playSound({ type: 'intro' });
-    this.setState(showIntro ? 'intro' : this.afterIntro);
+    this.introTime = 0;
+    if (toMenu) this.setState('menu');
+    else this.setState(CONFIG.intro.everyRound && CONFIG.intro.seconds > 0 ? 'intro' : this.afterIntro);
     this.updateHud();
+  },
+  // 開始選單：背景是下一局那塊肉的特寫
+  toMenu(why) {
+    $('room').hidden = $('lab').hidden = true;
+    controls.reset();
+    this.menuTime = 0;
+    this.start(null, null, null, true);
+    if (why) this.toast(why);
+  },
+  // 選單上的單人模式：肉已經在烤網上，鏡頭直接從特寫拉高
+  playSolo() {
+    this.introTime = CONFIG.intro.seconds;
+    this.setState('intro');
+    playSound({ type: 'intro' });
+    this.updateHud();
+  },
+  // 切換中文、英文，把正在顯示的字全部換掉
+  setLang(l) {
+    lang.set(l);
+    try {
+      localStorage.setItem('bbq-lang', l);
+    } catch {
+      /* 無痕模式存不了，沒關係 */
+    }
+    $('lang').textContent = l === 'en' ? '中文' : 'English';
+    $('mute').textContent = $('menuMute').textContent = tr(muted ? '開聲音' : '靜音');
+    this.fillLists();
+    if (this.host) {
+      this.showOrder();
+      this.showButtons();
+      this.showRoom();
+      labels.setPlayers(this.host);
+    }
+  },
+  fillLists() {
+    const option = (v, t) => `<option value="${v}">${t}</option>`,
+      fill = (id, html) => {
+        const v = $(id).value;
+        $(id).innerHTML = html;
+        if (v) $(id).value = v;
+      },
+      foods = (f) => CONFIG.foods.map((k) => option(k.id, f(k))).join('');
+    fill('roomFood', option('', tr('隨機')) + foods((f) => tr(f.name)));
+    fill(
+      'labFood',
+      option('', tr('隨機，全部 10 種')) +
+        option('stack', tr('隨機，可以疊的 6 種')) +
+        foods((f) => (f.stackable ? tr(f.name) : tr('{0}（不可疊）', tr(f.name)))),
+    );
+    const modes = Object.entries(BOTS);
+    fill('labMode', modes.map(([k, b]) => option(k, tr(b.name))).join(''));
+    $('modes').innerHTML = modes
+      .map(([k, b], i) => `<button value="${k}">${'ABCD'[i]} ${tr(b.short)}</button>`)
+      .join('');
+    this.showMode();
   },
   sameOrder(specs) {
     return specs.map((s) => ({ ...s, food: this.food, order: this.order }));
@@ -7566,7 +8019,7 @@ const game = {
     const lab = this.lab;
     this.me = this.host.player(me);
     document.body.dataset.kind = this.body.look.kind;
-    document.body.dataset.lab = lab ? 'on' : 'off';
+    document.body.dataset.lab = lab?.test ? 'on' : 'off';
     this.view.fitted = null;
     this.view.setPlayers(this.host, me);
     labels.setPlayers(this.host);
@@ -7582,10 +8035,12 @@ const game = {
   showButtons() {
     clearTimeout(this.sure);
     this.sure = 0;
-    $('open').textContent = net.role ? '離開' : this.lab ? '回單人' : '多人';
-    $('home').textContent = net.role === 'host' ? '回大廳' : net.role ? '離開房間' : this.lab ? '回單人模式' : '多人';
+    $('open').textContent = tr(net.role ? '離開' : '選單');
+    $('home').textContent = tr(net.role === 'host' ? '回大廳' : net.role ? '離開房間' : '選單');
     $('again').disabled = net.role === 'client';
-    $('again').textContent = net.role === 'client' ? '等主機開下一局' : net.role ? '再來一局' : '再來一單';
+    $('again').textContent = tr(
+      net.role === 'client' ? '等主機開下一局' : net.role || this.lab ? '再來一局' : '再來一單',
+    );
   },
 
   // ---- 多人連線的畫面 -------------------------------------------------
@@ -7613,17 +8068,22 @@ const game = {
           note = document.createElement('em');
         mark.textContent = look.symbol;
         mark.style.background = look.color;
-        name.textContent = m?.name ?? '等人加入';
+        name.textContent = m ? showName(m.name, true) : tr('等人加入');
         li.classList.toggle('empty', !m);
-        note.textContent = !m ? '' : [slot === 0 && '主機', slot === net.slot && '你'].filter(Boolean).join('、');
+        note.textContent = !m
+          ? ''
+          : [slot === 0 && '主機', slot === net.slot && '你']
+              .filter(Boolean)
+              .map((s) => tr(s))
+              .join(tr('、'));
         li.append(mark, name, note);
         return li;
       }),
     );
     $('hostOnly').hidden = role !== 'host';
-    $('go').textContent = `開始（${members.length} 人）`;
+    $('go').textContent = tr('開始（{0} 人）', members.length);
     $('waiting').hidden = role === 'host';
-    $('waiting').textContent = phase === 'playing' ? '他們正在烤，這局結束後你就能加入。' : '等主機按「開始」。';
+    $('waiting').textContent = tr(phase === 'playing' ? '他們正在烤，這局結束後你就能加入。' : '等主機按「開始」。');
   },
   // 有人離開正在進行的這一局
   removePlayer(id) {
@@ -7633,11 +8093,6 @@ const game = {
   forget(p) {
     this.view.removePlayer(p);
     labels.removePlayer(p);
-  },
-  backToSolo(why) {
-    $('room').hidden = true;
-    this.start(null, null, null);
-    if (why) this.toast(why);
   },
   toast(text) {
     const t = $('toast');
@@ -7748,6 +8203,12 @@ const game = {
   // 每一幀的遊戲邏輯
   step(dt) {
     if (net.role === 'client') return this.stepMirror(dt);
+    if (this.state === 'menu') {
+      this.menuTime += dt;
+      this.host?.step(dt, false);
+      sizzle(muted ? 0 : 0.25);
+      return;
+    }
     if (!this.host || (!net.role && !($('lab').hidden && $('room').hidden))) return; // 打開測試或連線設定時先暫停
     if (this.state === 'intro') {
       this.introTime += dt;
@@ -7801,40 +8262,40 @@ const game = {
     key.classList.toggle('count', need > 0);
     document.body.dataset.stuck = need > 0;
     $('action').textContent = need
-      ? `${host.above(me).length ? '翻開' : '掙脫'}\n${me.presses}/${need}`
-      : food.juice && !me.shots
-        ? '噴完了'
-        : food.action || '翻面';
+      ? `${tr(host.above(me).length ? '翻開' : '掙脫')}\n${me.presses}/${need}`
+      : tr(food.juice && !me.shots ? '噴完了' : food.action || '翻面');
   },
 
   // 開局說明：動物用自己的話點餐，再加一句招式。文字都寫在 CONFIG 的食材設定表
   showOrder() {
     const { order, food, customer } = this;
-    $('want').textContent = order.hint ?? order.name;
-    $('briefName').textContent = `${customer.name}想吃${food.name}`;
+    $('want').textContent = tr(order.hint ?? order.name);
+    $('briefName').textContent = tr('{0}想吃{1}', tr(customer.name), tr(food.name));
     $('briefHow').replaceChildren(
-      ...this.quote
+      ...tr(this.quote)
         .match(/[^，。！？]+[，。！？]*/g)
         .map((t) => Object.assign(document.createElement('span'), { textContent: t })),
     ); // 盡量在標點後面換行
     $('briefFace').innerHTML = $('face').innerHTML = drawCustomer(customer.id, 'wait');
-    $('briefMove').textContent = (food.move ?? '') + (this.host.players.length > 1 ? (food.versus ?? '') : '');
+    $('briefMove').textContent = tr(food.move) + (this.host.players.length > 1 ? tr(food.versus) : '');
     $('count').textContent = Math.ceil(this.ready);
-    $('keys').textContent = this.body.roll
-      ? '方向鍵或 WASD 滾一格，往哪邊滾，那一面就朝下'
-      : food.skewer
-        ? 'WASD 或方向鍵移動，按住空白鍵旋轉'
-        : food.dash
-          ? 'WASD 或方向鍵移動，按住空白鍵蓄力，放開衝撞'
-          : food.juice
-            ? 'WASD 或方向鍵移動，打開後按空白鍵噴汁'
-            : 'WASD 或方向鍵移動，空白鍵翻面（按住跳更高）';
+    $('keys').textContent = tr(
+      this.body.roll
+        ? '方向鍵或 WASD 滾一格，往哪邊滾，那一面就朝下'
+        : food.skewer
+          ? 'WASD 或方向鍵移動，按住空白鍵旋轉'
+          : food.dash
+            ? 'WASD 或方向鍵移動，按住空白鍵蓄力，放開衝撞'
+            : food.juice
+              ? 'WASD 或方向鍵移動，打開後按空白鍵噴汁'
+              : 'WASD 或方向鍵移動，空白鍵翻面（按住跳更高）',
+    );
     this.updateButton();
   },
 
   updateHud() {
     const left = Math.ceil(this.timeLeft),
-      text = this.state !== 'play' ? '' : this.alert || (CONFIG.view.warnings ? this.cooking.alert : '');
+      text = this.state !== 'play' ? '' : this.alert || (CONFIG.view.warnings ? tr(this.cooking.alert) : '');
     $('time').textContent = this.lab?.endless ? '∞' : left;
     $('finish').hidden = !this.lab?.endless;
     $('clock').classList.toggle('warn', left <= CONFIG.round.warnSeconds);
@@ -7846,7 +8307,7 @@ const game = {
       now = c.scaldTime > 0 ? c.scaldTemp : c.temp;
     if (now) this.lastTemp = now;
     else if (this.state !== 'play') this.lastTemp = 0;
-    $('temp').textContent = this.me.under ? '離開烤網' : this.lastTemp ? `${Math.round(this.lastTemp)}°C` : '';
+    $('temp').textContent = this.me.under ? tr('離開烤網') : this.lastTemp ? `${Math.round(this.lastTemp)}°C` : '';
     $('temp').classList.toggle('up', !this.me.under && (press > 0 || c.fire > 0 || c.scaldTime > 0));
     // 自己的食材走到搖桿或按鈕底下時，把它們變淡，才看得到自己
     const [x, y] = this.view.toScreen(...this.body.center);
@@ -7863,12 +8324,12 @@ const game = {
   get alert() {
     const { host, me } = this,
       n = host.above(me).length;
-    if (n) return `被 ${n} 塊壓住了，狂按翻轉！`;
-    if (host.stuckTo(me).length) return '黏住了，連按「掙脫」分開！';
-    if (host.tapsNeeded(me)) return '被擠住了，連按「掙脫」跳出去！';
-    if (me.under) return '疊在別人上面，底面不會熟';
-    if (me.knock) return '被撞飛了！';
-    return host.juiceReady(me) && !this.cooking.alert ? '打開了，可以噴汁！' : '';
+    if (n) return tr('被 {0} 塊壓住了，狂按翻轉！', n);
+    if (host.stuckTo(me).length) return tr('黏住了，連按「掙脫」分開！');
+    if (host.tapsNeeded(me)) return tr('被擠住了，連按「掙脫」跳出去！');
+    if (me.under) return tr('疊在別人上面，底面不會熟');
+    if (me.knock) return tr('被撞飛了！');
+    return host.juiceReady(me) && !this.cooking.alert ? tr('打開了，可以噴汁！') : '';
   },
   // 結算。results 是主機傳來的成績（客人才有）
   finish(results) {
@@ -7882,27 +8343,27 @@ const game = {
     this.setState('result');
     playSound({ type: 'end' });
     $('bigface').innerHTML = drawCustomer(customer.id, r.stars);
-    $('react').textContent = customer.reacts[r.stars];
+    $('react').textContent = tr(customer.reacts[r.stars]);
     $('stars').innerHTML = [0, 1, 2]
       .map(
         (i) =>
           `<svg viewBox="0 0 24 24" class="${i < r.stars ? 'on' : ''}" style="animation-delay:${0.25 + i * 0.3}s"><path d="m12 1.8 3.1 6.7 7.3.9-5.4 5 1.4 7.3-6.4-3.6-6.4 3.6L7 14.4l-5.4-5 7.3-.9Z"/></svg>`,
       )
       .join('');
-    $('stars').setAttribute('aria-label', `${r.stars} 顆星`);
+    $('stars').setAttribute('aria-label', tr('{0} 顆星', r.stars));
     for (let i = 0; i < r.stars; i++) setTimeout(() => playSound({ type: 'star', i }), 300 + i * 300);
-    $('sum').textContent = `${customer.name}要的是：${food.name}，${order.name}`; // 揭曉真正的熟度
-    $('tip').textContent = `訣竅：${order.how}`;
+    $('sum').textContent = tr('{0}要的是：{1}，{2}', tr(customer.name), tr(food.name), tr(order.name)); // 揭曉真正的熟度
+    $('tip').textContent = tr('訣竅：{0}', tr(order.how));
     $('tip').hidden = r.stars > 2 || !order.how;
     // 每一項：白線是實際值，綠色區段是目標
     const S = CONFIG.score,
       near = (n, a, b) => (n > b ? a[2] : n < -b ? a[0] : a[1]);
     const gold = food.goldenWord ?? '均勻金黃';
     const row = (name, value, target, tol, cls, note, pts, atLeast) =>
-      `<li><b>${name}</b><span>${note}</span><em>${pct(pts)}%</em><div class="${cls}"><u style="left:${(target - tol) * 100}%;width:${(atLeast ? 1 - target + tol : tol * 2) * 100}%"></u><i style="left:${clamp(value, 0.01, 0.99) * 100}%"></i></div></li>`;
+      `<li><b>${tr(name)}</b><span>${tr(note)}</span><em>${pct(pts)}%</em><div class="${cls}"><u style="left:${(target - tol) * 100}%;width:${(atLeast ? 1 - target + tol : tol * 2) * 100}%"></u><i style="left:${clamp(value, 0.01, 0.99) * 100}%"></i></div></li>`;
     const faceNote = (f) =>
       f.burnt > 0
-        ? `${f.burntParts.join('、') || `有 ${max(1, pct(f.burnt))}%`}燒焦`
+        ? tr('{0}燒焦', f.burntParts.map((s) => tr(s)).join(tr('、')) || tr('有 {0}%', max(1, pct(f.burnt))))
         : f.score < 0.9 && f.spread > 0.35
           ? '上色不均勻'
           : near(f.value - f.target, ['上色不夠', gold, '顏色太深'], S.surfacePerfect);
@@ -7910,7 +8371,7 @@ const game = {
     if (r.faces.length > 2) {
       // 多面的食材用小格子排列
       rows = [
-        `<li class="many">${r.faces.map((f, i) => `<div><b>第 ${i + 1} 面</b><div class="surf"><i style="left:${clamp(f.value, 0.03, 0.97) * 100}%"></i></div>${f.burnt > 0 ? '燒焦' : near(f.value - f.target, ['不夠', '剛好', '太深'], S.surfacePerfect)}</div>`).join('')}</li>`,
+        `<li class="many">${r.faces.map((f, i) => `<div><b>${tr('第 {0} 面', i + 1)}</b><div class="surf"><i style="left:${clamp(f.value, 0.03, 0.97) * 100}%"></i></div>${tr(f.burnt > 0 ? '燒焦' : near(f.value - f.target, ['不夠', '剛好', '太深'], S.surfacePerfect))}</div>`).join('')}</li>`,
       ];
     } else rows = r.faces.map((f) => row(f.name, f.value, f.target, S.surfacePerfect, 'surf', faceNote(f), f.score));
     for (const c of r.cores)
@@ -7934,7 +8395,7 @@ const game = {
       );
     $('rows').innerHTML = rows.join('');
     $('penalty').hidden = !r.penalty && !r.failed;
-    $('penalty').textContent = r.failed ? `${r.failed}，0 分` : `燒焦扣 ${Math.round(r.penalty)} 分`;
+    $('penalty').textContent = r.failed ? tr('{0}，0 分', tr(r.failed)) : tr('燒焦扣 {0} 分', Math.round(r.penalty));
     // 名次：先比分數，同分就比誰更接近目標
     const crowd = this.host.players.length > 1,
       better = (a, b) => b.r.total - a.r.total || a.r.miss - b.r.miss,
@@ -7946,15 +8407,15 @@ const game = {
     if (crowd) {
       const mine = list.find((k) => k.p === this.me),
         tied = list.some((k, i) => i && list[i - 1].r.total === k.r.total);
-      $('rank').innerHTML = `第 ${mine.rank} 名${mine.rank === 1 ? '<small>獲勝！</small>' : ''}`;
+      $('rank').innerHTML = `${tr('第 {0} 名', mine.rank)}${mine.rank === 1 ? `<small>${tr('獲勝！')}</small>` : ''}`;
       const safe = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); // 名字是別人打的，不能當成程式碼
       $('board').innerHTML =
         list
           .map(
             ({ p, r, rank }) =>
-              `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(p.name)}</span><i aria-label="${r.stars} 顆星">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${r.total} 分</em></li>`,
+              `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(showName(p.name, !!net.role))}</span><i aria-label="${tr('{0} 顆星', r.stars)}">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${tr('{0} 分', r.total)}</em></li>`,
           )
-          .join('') + (tied ? '<li class="note">同分時，越接近目標熟度的排前面</li>' : '');
+          .join('') + (tied ? `<li class="note">${tr('同分時，越接近目標熟度的排前面')}</li>` : '');
     }
     this.showButtons();
     this.updateHud();
@@ -7977,10 +8438,16 @@ const game = {
     this.step(dt);
     const playing = this.state === 'play' || this.state === 'ready';
     this.view.frame(dt, {
+      menu: this.state === 'menu',
       intro:
-        this.state === 'intro'
-          ? { time: this.introTime, blend: clamp((this.introTime - CONFIG.intro.seconds) / CONFIG.intro.blendSeconds) }
-          : null,
+        this.state === 'menu'
+          ? { time: CONFIG.intro.seconds * (0.5 - 0.5 * cos(this.menuTime * 0.35)), blend: 0 }
+          : this.state === 'intro'
+            ? {
+                time: this.introTime,
+                blend: clamp((this.introTime - CONFIG.intro.seconds) / CONFIG.intro.blendSeconds),
+              }
+            : null,
     });
     if (playing) labels.update(this.view, dt);
   },
@@ -7999,6 +8466,9 @@ try {
     $('lab').hidden = false;
     $('labStart').focus({ preventScroll: true });
   };
+  $('modeSolo').onclick = () => game.playSolo();
+  $('modeLab').onclick = openLab;
+  $('modeRoom').onclick = () => openRoom();
   const openRoom = () => {
     controls.reset();
     quiet();
@@ -8008,21 +8478,15 @@ try {
     $('room').hidden = false;
   };
   $('home').onclick = () =>
-    net.role === 'host'
-      ? (game.enterLobby(), net.setPhase('lobby'))
-      : net.role
-        ? leaveRoom()
-        : game.lab
-          ? game.start(null, null, null)
-          : openRoom();
+    net.role === 'host' ? (game.enterLobby(), net.setPhase('lobby')) : net.role ? leaveRoom() : game.toMenu();
   // 連線：建立房間、加入房間
   const leaveRoom = () => {
       net.send({ t: 'bye' });
       net.leave();
-      game.backToSolo();
+      game.toMenu();
     },
     busy = (on) => {
-      for (const id of ['create', 'join', 'nick', 'code', 'toLab']) $(id).disabled = on;
+      for (const id of ['create', 'join', 'nick', 'code']) $(id).disabled = on;
     };
   const connect = async (work, text) => {
     initSound();
@@ -8049,46 +8513,42 @@ try {
   } catch {
     /* 同上 */
   }
-  $('create').onclick = () => connect(() => net.create($('nick').value), '正在建立房間……');
+  $('create').onclick = () => connect(() => net.create($('nick').value), tr('正在建立房間……'));
   $('joinForm').onsubmit = (e) => {
     e.preventDefault();
     const code = $('code').value.replace(/\D/g, '');
     if (code.length !== 5) {
-      $('netMsg').textContent = '房號是 5 個數字。';
+      $('netMsg').textContent = tr('房號是 5 個數字。');
       return;
     }
     $('code').blur();
-    connect(() => net.join(code, $('nick').value), '正在加入房間……');
+    connect(() => net.join(code, $('nick').value), tr('正在加入房間……'));
   };
   $('roomClose').onclick = () => {
     net.leave();
     $('room').hidden = true;
-  };
-  $('toLab').onclick = () => {
-    $('room').hidden = true;
-    openLab();
   };
   $('go').onclick = () => game.start(null, null, null);
   $('quit').onclick = leaveRoom;
   $('share').onclick = async () => {
     const web = /^https?:$/.test(location.protocol),
       url = web ? `${location.origin}${location.pathname}#${net.code}` : '',
-      text = `來玩胡烤蝦烤！房號 ${net.code}`;
+      text = tr('來玩胡烤蝦烤！房號 {0}', net.code);
     try {
       if (navigator.share && matchMedia('(hover:none)').matches) await navigator.share(url ? { text, url } : { text });
       else {
         await navigator.clipboard.writeText(url ? `${text} ${url}` : text);
-        game.toast('已複製，貼給朋友就能加入');
+        game.toast(tr('已複製，貼給朋友就能加入'));
       }
     } catch (e) {
-      if (e?.name !== 'AbortError') game.toast(`請把房號 ${net.code} 告訴朋友`);
+      if (e?.name !== 'AbortError') game.toast(tr('請把房號 {0} 告訴朋友', net.code));
     }
   };
   addEventListener('pagehide', () => {
     if (net.role) {
       net.send({ t: 'bye' });
       net.leave();
-      game.backToSolo();
+      game.toMenu();
     }
   }); // 關掉網頁時，馬上通知其他人
   const invited = () => {
@@ -8096,61 +8556,60 @@ try {
     if (/^\d{5}$/.test(code) && !net.role) {
       openRoom();
       $('code').value = code;
-      $('netMsg').textContent = '輸入名字，再按「加入」。';
+      $('netMsg').textContent = tr('輸入名字，再按「加入」。');
     }
   };
   addEventListener('hashchange', invited);
   for (const t of ['pointerdown', 'pointerup', 'keydown']) addEventListener(t, initSound, { capture: true }); // 瀏覽器規定：玩家碰過畫面才能出聲
-  // 本機測試模式的設定畫面
-  const option = (v, t) => `<option value="${v}">${t}</option>`,
-    foods = CONFIG.foods.map((f) => option(f.id, f.name + (f.stackable ? '' : '（不可疊）'))).join('');
-  $('roomFood').innerHTML = option('', '隨機') + foods;
-  $('labFood').innerHTML = option('stack', '隨機，可以疊的 6 種') + option('', '隨機，全部 10 種') + foods;
-  const modes = Object.entries(BOTS).map(([k, b], i) => [k, `${'ABCD'[i]}. ${b.name}`]);
-  $('labMode').innerHTML = modes.map((m) => option(...m)).join('');
+  lang.collect($('game'));
+  game.setLang(lang.guess());
   $('labMode').value = 'score';
-  $('modes').innerHTML = modes.map(([k], i) => `<button value="${k}">${'ABCD'[i]} ${BOTS[k].short}</button>`).join('');
+  $('lang').onclick = () => game.setLang(lang.now === 'en' ? 'zh' : 'en');
   $('modes').onclick = (e) => {
     if (e.target.value) {
       game.setMode(e.target.value);
       e.target.blur();
     }
   };
-  // 連線時按「離開」要再按一次才算，避免誤觸
+  // 右上角的「選單」「離開」要再按一次才算，避免誤觸
   $('open').onclick = () => {
-    if (!net.role) return game.lab ? game.start(null, null, null) : openRoom();
-    if (game.sure) return leaveRoom();
-    $('open').textContent = '確定？';
+    if (game.sure) return net.role ? leaveRoom() : game.toMenu();
+    $('open').textContent = tr('確定？');
     game.sure = setTimeout(() => game.showButtons(), 2500);
   };
   $('close').onclick = () => ($('lab').hidden = true);
+  // 測試選項收起來時，就是一般的比賽
   $('labStart').onclick = () => {
     $('lab').hidden = true;
+    const test = $('labTest').open;
     game.start(null, null, {
       bots: +$('labBots').value,
-      mode: $('labMode').value,
       food: $('labFood').value,
-      endless: $('labEndless').checked,
-      openClam: $('labOpen').checked,
+      test,
+      mode: test ? $('labMode').value : 'score',
+      endless: test && $('labEndless').checked,
+      openClam: test && $('labOpen').checked,
     });
   };
   $('finish').onclick = () => game.finish();
-  $('mute').onclick = () => {
+  $('mute').onclick = $('menuMute').onclick = () => {
     initSound();
     setMuted(!muted);
-    $('mute').setAttribute('aria-pressed', muted);
-    $('mute').textContent = muted ? '開聲音' : '靜音';
+    for (const id of ['mute', 'menuMute']) {
+      $(id).setAttribute('aria-pressed', muted);
+      $(id).textContent = tr(muted ? '開聲音' : '靜音');
+    }
   };
   $('serve').hidden = !CONFIG.round.allowEarlyServe;
   $('serve').onclick = () => game.finish();
   window.GAME = game;
   Object.assign(game, { HostSim, MirrorHost, BOTS, labels, arena, fireField, separation, net, pack: packState }); // 方便在瀏覽器主控台除錯
-  game.start(null, null, null); // 一打開就直接進到烤網上
+  game.toMenu(); // 一打開：烤網和肉的特寫，加上開始選單
   invited(); // 從朋友的邀請連結打開：直接填好房號
   requestAnimationFrame((t) => game.loop(t));
 } catch (err) {
   console.error(err);
-  $('title').textContent = '這個瀏覽器無法顯示 3D 畫面';
+  $('title').textContent = '這個瀏覽器無法顯示 3D 畫面 / This browser cannot show 3D graphics';
 }
 </script>
 </body>
