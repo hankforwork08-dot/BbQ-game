@@ -780,11 +780,14 @@ const ENGLISH = {
   胡烤蝦烤: "Grillin' Around",
   '你就是那塊肉。烤到剛剛好！': 'You are the meat. Get cooked just right!',
   單人模式: 'Solo',
-  電腦模式: 'Vs Computer',
+  和電腦玩: 'Play the bots',
+  '不連線，只和電腦玩': 'Offline, bots only',
+  電腦玩家: 'Bots',
+  電腦: 'Bot',
+  不加: 'None',
   多人模式: 'Multiplayer',
   自己慢慢練火候: 'Work on your sizzle',
-  和電腦玩家比分數: 'Out-grill the bots',
-  '和朋友連線，最多 4 人': 'Online with friends, up to 4',
+  '和朋友或電腦玩，最多 4 人': 'Friends or bots, up to 4',
   靜音: 'Mute',
   開聲音: 'Unmute',
   選單: 'Menu',
@@ -1121,7 +1124,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #menu{position:absolute;inset:0;z-index:5;grid-template-rows:1fr auto auto;justify-items:center;gap:14px;padding:calc(26px + var(--st)) var(--sr) calc(18px + var(--sb)) var(--sl);background:linear-gradient(#1a0705e6,#1a070500 34%,#1a070500 52%,#1a0705e6 78%);pointer-events:none}#menu button{pointer-events:auto}
 #menu header{text-align:center;text-shadow:0 2px 0 #2a0d08,0 3px 18px #000}#menu h1{font-size:clamp(52px,17vw,88px);font-weight:900;line-height:1.05;color:var(--yel);letter-spacing:.02em;text-wrap:balance}#menu header p{font-size:18px;font-weight:700;margin-top:8px}
 #menu nav{display:grid;gap:10px;width:min(380px,100%)}#menu nav button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;text-align:left;min-height:64px;padding:8px 20px;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #b9a27c}
-#menu nav b{font-size:22px;font-weight:900;white-space:nowrap}#menu nav span{font-size:14px;font-weight:500;text-align:right;line-height:1.3}#menu nav #modeSolo{background:var(--yel);box-shadow:0 5px 0 #b8860b}#menu nav button:active{translate:0 3px}
+#menu nav b{font-size:22px;font-weight:900;white-space:nowrap}#menu nav span{font-size:14px;font-weight:500;text-align:right;line-height:1.3}#menu nav #modeRoom{background:var(--yel);box-shadow:0 5px 0 #b8860b}#menu nav button:active{translate:0 3px}
 #menu footer{display:flex;gap:10px}#menu footer button{min-height:44px;padding:0 18px;border-radius:12px;background:#2a100bd9;font-weight:700}
 #labTest summary{font-weight:700;min-height:36px;line-height:36px;cursor:pointer}#labTest div{display:grid;gap:8px}
 :lang(en) #menu h1{font-size:clamp(44px,14vw,76px)}:lang(en) #flip{font-size:23px}:lang(en) #briefHow{font-size:20px}:lang(en) #room label{grid-template-columns:3.6em 1fr}
@@ -1154,9 +1157,9 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #room{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow:auto;padding:12px;background:#1a0705b8}[data-state=lobby] #corner{display:none}
 #room>div{width:min(400px,100%);background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 20px;color-scheme:light}#entry,#lobby,#hostOnly{display:grid;gap:12px}
 #room h2{font-size:24px;font-weight:900;line-height:1.2}#room label{display:grid;grid-template-columns:3em 1fr;align-items:center;font-weight:700}
-#room :is(input,select){font:inherit;font-size:17px;min-height:48px;width:100%;padding:0 12px;border:2px solid #c9b48a;border-radius:10px;background:#fffaf0;color:inherit;user-select:text;-webkit-user-select:text}#room :is(input,select):focus-visible{outline:3px solid var(--red)}
+#room #hostOnly label{grid-template-columns:4.6em 1fr}#room :is(input,select){font:inherit;font-size:17px;min-height:48px;width:100%;padding:0 12px;border:2px solid #c9b48a;border-radius:10px;background:#fffaf0;color:inherit;user-select:text;-webkit-user-select:text}#room :is(input,select):focus-visible{outline:3px solid var(--red)}
 #joinForm{display:grid;grid-template-columns:1fr auto;gap:10px}#room #code{font-variant-numeric:tabular-nums;font-weight:700}#join{padding:0 22px;border-radius:12px;background:var(--red);color:var(--paper);font-weight:900}#room button:disabled{opacity:.5}
-#netMsg{font-size:15px;font-weight:700;color:var(--red);min-height:1.5em}:is(#roomClose,#quit,#share){min-height:44px;padding:0 14px;border-radius:12px;background:#e7d6b0;font-weight:700}
+#netMsg{font-size:15px;font-weight:700;color:var(--red);min-height:1.5em}#others{display:grid;grid-template-columns:1fr auto;gap:10px}:is(#toLab,#roomClose,#quit,#share){min-height:44px;padding:0 14px;border-radius:12px;background:#e7d6b0;font-weight:700}
 #codeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}#codeBig{display:block;font-size:42px;font-weight:900;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--red);user-select:text;-webkit-user-select:text}
 #members{display:grid;gap:6px}#members li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;font-size:18px;font-weight:700}#members b{display:grid;place-content:center;height:32px;border-radius:8px}#members em{font-style:normal;font-size:14px}#members .empty{opacity:.45;font-weight:500}#waiting{font-weight:700}
 #toast,#stall{position:absolute;left:50%;translate:-50%;top:calc(76px + var(--st));z-index:7;background:var(--paper);color:var(--ink);font-weight:700;border-radius:10px;padding:6px 16px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 24px)}#stall{top:calc(120px + var(--st));background:var(--red);color:var(--paper)}
@@ -1209,7 +1212,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 /* 手機橫向 */
 @media(max-height:560px) and (orientation:landscape){
 #menu{gap:10px;padding-top:10px;padding-bottom:10px}#menu nav{gap:8px}#menu nav button{min-height:50px}#menu header p{font-size:15px;margin-top:2px}
-#room>div{width:min(620px,100%);padding:12px 18px}#entry,#lobby{gap:8px}#codeBig{font-size:34px}#members{grid-template-columns:1fr 1fr}#hostOnly{grid-template-columns:1fr 1fr;align-items:center}#room .big{min-height:48px}
+#room>div{width:min(620px,100%);padding:12px 18px}#entry,#lobby{gap:8px}#codeBig{font-size:34px}#members{grid-template-columns:1fr 1fr}#hostOnly{grid-template-columns:1fr 1fr;gap:8px 14px}#go{grid-column:1/-1}#room .big{min-height:48px}
 #lab>div{width:min(640px,100%);grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 16px}#lab :is(h2,p,#labGo){grid-column:1/-1}#lab p{display:none}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(76px + var(--st))}
 #temp{font-size:25px}#want{font-size:15px}#clock{width:62px;height:62px}#time{font-size:27px}
 #alert{font-size:16px}
@@ -1249,11 +1252,11 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 
   <p id="title">載入中 Loading…</p>
   <section id="menu"><header><h1>胡烤蝦烤</h1><p>你就是那塊肉。烤到剛剛好！</p></header>
-    <nav><button id="modeSolo"><b>單人模式</b><span>自己慢慢練火候</span></button><button id="modeLab"><b>電腦模式</b><span>和電腦玩家比分數</span></button><button id="modeRoom"><b>多人模式</b><span>和朋友連線，最多 4 人</span></button></nav>
+    <nav><button id="modeRoom"><b>多人模式</b><span>和朋友或電腦玩，最多 4 人</span></button><button id="modeSolo"><b>單人模式</b><span>自己慢慢練火候</span></button></nav>
     <footer><button id="lang"></button><button id="menuMute" aria-pressed="false">靜音</button></footer></section>
 
   <section id="lab" hidden><div>
-    <h2>電腦模式</h2><p>和電腦玩家一起烤，看誰分數最高。</p>
+    <h2>和電腦玩</h2><p>和電腦玩家一起烤，看誰分數最高。</p>
     <label>對手<select id="labBots"><option value="1">1 個</option><option value="2">2 個</option><option value="3" selected>3 個</option></select></label>
     <label>食材<select id="labFood"></select></label>
     <details id="labTest"><summary>測試選項</summary><div>
@@ -1269,10 +1272,10 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
       <button id="create" class="big">建立房間</button>
       <form id="joinForm"><input id="code" aria-label="房號" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="朋友的 5 位數房號"><button id="join">加入</button></form>
       <p id="netMsg" role="status"></p>
-      <button id="roomClose">返回</button></div>
+      <div id="others"><button id="toLab">不連線，只和電腦玩</button><button id="roomClose">返回</button></div></div>
     <div id="lobby" hidden><div id="codeRow"><p>房號<b id="codeBig"></b></p><button id="share">邀請朋友</button></div>
       <ul id="members"></ul>
-      <div id="hostOnly"><label>食材<select id="roomFood"></select></label><button id="go" class="big">開始</button></div>
+      <div id="hostOnly"><label>食材<select id="roomFood"></select></label><label>電腦玩家<select id="roomBots"></select></label><button id="go" class="big">開始</button></div>
       <p id="waiting"></p><button id="quit">離開房間</button></div>
   </div></section>
   <p id="stall" hidden>主機沒有回應，等待中……</p><p id="toast" role="status" hidden></p>
@@ -7121,6 +7124,7 @@ const net = {
   links: [], // 主機：每位客人的 { conn, slot, name, playing, heard, acked }
   conn: null,
   heard: 0, // 客人：和主機的連線、最後一次收到訊息的時間
+  bots: 0, // 主機想加幾個電腦玩家。真人優先，座位不夠時會自動減少
   members: [],
   phase: 'lobby', // 大廳名單、目前在大廳還是正在烤
   log: [],
@@ -7277,6 +7281,7 @@ const net = {
       log: [],
       code: '',
       phase: 'lobby',
+      bots: 0,
     });
     $('stall').hidden = true;
     for (const k of links) k.conn.close();
@@ -7340,10 +7345,18 @@ const net = {
     game.toast(tr('{0} 離開了', showName(link.name, true)));
   },
   announce() {
-    this.members = [
-      { slot: 0, name: this.name, playing: true },
-      ...this.links.map(({ slot, name, playing }) => ({ slot, name, playing })),
-    ].sort((a, b) => a.slot - b.slot);
+    const people = [
+        { slot: 0, name: this.name, playing: true },
+        ...this.links.map(({ slot, name, playing }) => ({ slot, name, playing })),
+      ],
+      look = CONFIG.players.list.slice(0, CONFIG.online.maxPlayers);
+    const free = look
+      .map((_, i) => i)
+      .filter((i) => !people.some((m) => m.slot === i))
+      .slice(0, this.bots); // 電腦玩家坐在剩下的位子
+    this.members = [...people, ...free.map((slot) => ({ slot, name: look[slot].name, playing: true, bot: true }))].sort(
+      (a, b) => a.slot - b.slot,
+    );
     this.send({ t: 'lobby', members: this.members, phase: this.phase });
     game.showRoom();
   },
@@ -7377,7 +7390,13 @@ const net = {
 
   // ---- 主機：開局、廣播、結算 ------------------------------------------------
   get specs() {
-    return this.members.map((m) => ({ ...CONFIG.players.list[m.slot], id: m.slot, name: m.name, bot: null }));
+    return this.members.map((m) => ({
+      ...CONFIG.players.list[m.slot],
+      id: m.slot,
+      name: m.name,
+      cpu: !!m.bot,
+      bot: m.bot && this.role === 'host' ? 'score' : null,
+    }));
   },
   startRound() {
     this.phase = 'playing';
@@ -7780,7 +7799,7 @@ const labels = {
       el.style.setProperty('--c', p.color);
       const mark = document.createElement('b');
       mark.textContent = p.symbol;
-      el.append(mark, showName(p.name, !!net.role), document.createElement('i'));
+      el.append(mark, showName(p.name, !!net.role && !p.cpu), document.createElement('i'));
       box.append(el);
       const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       ln.setAttribute('stroke', p.color);
@@ -8068,11 +8087,11 @@ const game = {
           note = document.createElement('em');
         mark.textContent = look.symbol;
         mark.style.background = look.color;
-        name.textContent = m ? showName(m.name, true) : tr('等人加入');
+        name.textContent = m ? showName(m.name, !m.bot) : tr('等人加入');
         li.classList.toggle('empty', !m);
         note.textContent = !m
           ? ''
-          : [slot === 0 && '主機', slot === net.slot && '你']
+          : [slot === 0 && '主機', slot === net.slot && '你', m.bot && '電腦']
               .filter(Boolean)
               .map((s) => tr(s))
               .join(tr('、'));
@@ -8080,6 +8099,11 @@ const game = {
         return li;
       }),
     );
+    const seats = CONFIG.online.maxPlayers - members.filter((m) => !m.bot).length;
+    $('roomBots').innerHTML = [...Array(seats + 1).keys()]
+      .map((i) => `<option value="${i}">${tr(i ? `${i} 個` : '不加')}</option>`)
+      .join('');
+    $('roomBots').value = min(net.bots, seats);
     $('hostOnly').hidden = role !== 'host';
     $('go').textContent = tr('開始（{0} 人）', members.length);
     $('waiting').hidden = role === 'host';
@@ -8242,7 +8266,7 @@ const game = {
     this.updateButton();
     if (this.frameNo % 6 === 0) this.updateHud();
     // 滑落等失敗狀況：讓玩家看到掉下去，再進入結算
-    if (net.role ? host.players.every((p) => p.heat.failed) : this.cooking.failed) this.failTime += dt; // 連線時，要全部的人都滑落才提早結束
+    if (net.role ? host.players.every((p) => p.bot || p.heat.failed) : this.cooking.failed) this.failTime += dt; // 連線時，要全部的真人都滑落才提早結束
     if (this.timeLeft === 0 || this.failTime > 1.5) this.finish();
   },
 
@@ -8413,7 +8437,7 @@ const game = {
         list
           .map(
             ({ p, r, rank }) =>
-              `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(showName(p.name, !!net.role))}</span><i aria-label="${tr('{0} 顆星', r.stars)}">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${tr('{0} 分', r.total)}</em></li>`,
+              `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(showName(p.name, !!net.role && !p.cpu))}</span><i aria-label="${tr('{0} 顆星', r.stars)}">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${tr('{0} 分', r.total)}</em></li>`,
           )
           .join('') + (tied ? `<li class="note">${tr('同分時，越接近目標熟度的排前面')}</li>` : '');
     }
@@ -8467,7 +8491,6 @@ try {
     $('labStart').focus({ preventScroll: true });
   };
   $('modeSolo').onclick = () => game.playSolo();
-  $('modeLab').onclick = openLab;
   $('modeRoom').onclick = () => openRoom();
   const openRoom = () => {
     controls.reset();
@@ -8486,7 +8509,7 @@ try {
       game.toMenu();
     },
     busy = (on) => {
-      for (const id of ['create', 'join', 'nick', 'code']) $(id).disabled = on;
+      for (const id of ['create', 'join', 'nick', 'code', 'toLab']) $(id).disabled = on;
     };
   const connect = async (work, text) => {
     initSound();
@@ -8527,6 +8550,14 @@ try {
   $('roomClose').onclick = () => {
     net.leave();
     $('room').hidden = true;
+  };
+  $('toLab').onclick = () => {
+    $('room').hidden = true;
+    openLab();
+  };
+  $('roomBots').onchange = () => {
+    net.bots = +$('roomBots').value;
+    net.announce();
   };
   $('go').onclick = () => game.start(null, null, null);
   $('quit').onclick = leaveRoom;
@@ -8577,7 +8608,10 @@ try {
     $('open').textContent = tr('確定？');
     game.sure = setTimeout(() => game.showButtons(), 2500);
   };
-  $('close').onclick = () => ($('lab').hidden = true);
+  $('close').onclick = () => {
+    $('lab').hidden = true;
+    openRoom();
+  };
   // 測試選項收起來時，就是一般的比賽
   $('labStart').onclick = () => {
     $('lab').hidden = true;
