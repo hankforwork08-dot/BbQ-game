@@ -2,6 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- 安全設定：只准載入和連到下面列出的網址，也不准執行藏在網頁內容裡的程式 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/three@0.180.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.5/; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src blob:; connect-src https://0.peerjs.com wss://0.peerjs.com https://abacus.jasoncameron.dev; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>胡烤蝦烤</title>
 <meta name="claude:search" content="胡烤蝦烤限時訂單版，一款 3D 烤肉小遊戲，可單人、和電腦玩，或最多 4 人連線。玩家操控隨機抽到的食材（菲力牛排、骰子牛、雞翅、松阪豬、蛤蜊、草蝦、棉花糖、櫛瓜、甜不辣、香腸）在炭火烤網上移動、翻面、滾動，55 秒內依顧客訂單烤到剛好，結算 0 到 3 顆星和顧客表情。Timed grilling browser game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -211,6 +214,14 @@ const CONFIG = {
     autoQuality: true, // true = 偵測到畫面不順時，自動降低精細度
   },
 
+  // ── 遊玩人數統計（在網址後面加 ?stats 就看得到）─────────────────────
+  stats: {
+    enabled: true, // 要不要統計。false = 完全不送出任何統計
+    server: 'https://abacus.jasoncameron.dev', // 免費、不用註冊的計數服務
+    space: 'hukao-kaoxia-bbq', // 計數器的名字。改掉就會從 0 重新開始算
+    beatSeconds: 30, // 每個人幾秒報到一次，用來算目前在線人數
+  },
+
   // ── 多人連線 ─────────────────────────────────────────────
   // 用 PeerJS 的免費公用服務幫兩邊牽線，牽上之後，玩家的裝置之間直接互傳
   online: {
@@ -222,6 +233,7 @@ const CONFIG = {
     connectSeconds: 15, // 連線最多等幾秒，超過就顯示失敗原因
     prefix: 'hukao-bbq-', // 房號前面的暗號，避免和別人的遊戲撞在一起。改了之後，每個人都要用同一版
     library: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', // PeerJS 的下載網址
+    libraryHash: 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu', // 上面那個檔案的指紋，內容被改過就不會執行。換網址時這裡要一起換
     peerOptions: {}, // 進階：想改用自己的連線伺服器時才需要填。留空 = 免費公用服務
   },
 
@@ -862,6 +874,21 @@ const ENGLISH = {
   '連不上連線服務。請檢查網路再試一次。如果你是在 Claude 的預覽裡玩，這裡不能多人連線，請改用 GitHub Pages 的網址，或直接打開 index.html。':
     "Couldn't reach the connection service. Check your internet and try again. Multiplayer doesn't work inside the Claude preview: use the GitHub Pages address or open index.html directly.",
 
+  請出: 'Kick',
+  主機把你請出房間了: 'The host removed you from the room',
+  '主機傳來的資料有問題，已離開房間': 'The host sent bad data, so you left the room',
+  '玩家之間是直接連線，同房的人有辦法查到彼此的 IP 位址，請和認識的人玩。': 'Players connect directly, so people in your room could find your IP address. Play with people you know.',
+
+  // 統計畫面
+  遊玩人數: 'Player count',
+  目前在線: 'Online now',
+  玩過的總人數: 'Total players',
+  '總人數以裝置計算，同一台只算一次。': 'Total counts devices, once each.',
+  回到遊戲: 'Back to the game',
+  '每 10 秒更新一次': 'Updates every 10 seconds',
+  '在線人數要等約 30 秒才算得出來': 'Online count takes about 30 seconds',
+  '現在讀不到統計服務，10 秒後再試': "Can't reach the counter. Retrying in 10 seconds",
+
   // 遊玩中
   移動搖桿: 'Move',
   '在畫面上滑動，往哪邊滑就往哪邊滾': 'Swipe to roll that way',
@@ -1163,6 +1190,10 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #codeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}#codeBig{display:block;font-size:42px;font-weight:900;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--red);user-select:text;-webkit-user-select:text}
 #members{display:grid;gap:6px}#members li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;font-size:18px;font-weight:700}#members b{display:grid;place-content:center;height:32px;border-radius:8px}#members em{font-style:normal;font-size:14px}#members .empty{opacity:.45;font-weight:500}#waiting{font-weight:700}
 #toast,#stall{position:absolute;left:50%;translate:-50%;top:calc(76px + var(--st));z-index:7;background:var(--paper);color:var(--ink);font-weight:700;border-radius:10px;padding:6px 16px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 24px)}#stall{top:calc(120px + var(--st));background:var(--red);color:var(--paper)}
+#safe{font-size:13px;line-height:1.45}#members em button{min-height:36px;padding:0 12px;border-radius:10px;background:#e7d6b0;font-weight:700}
+/* 統計畫面 */
+#stats{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:#1a0705d9}#stats>div{width:min(400px,100%);display:grid;gap:12px;background:var(--paper);color:var(--ink);border-radius:18px;padding:20px}#stats h2{font-size:24px;font-weight:900}
+#stats dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}#stats dt{font-weight:700}#stats dd{margin:0;font-size:56px;font-weight:900;line-height:1.1;color:var(--red);font-variant-numeric:tabular-nums}#stats p{font-size:14px}#stats a{min-height:48px;display:grid;place-content:center;border-radius:12px;background:var(--yel);color:var(--ink);font-weight:900;text-decoration:none}
 /* 名次表 */
 #board{display:grid;gap:4px}#board li{display:grid;grid-template-columns:28px 24px 1fr auto 3.6em;gap:8px;align-items:center;font-size:16px;padding:4px 8px;border-radius:10px}#board .me{background:#ffe08a;font-weight:900}
 #board strong{display:grid;place-content:center;width:28px;height:28px;border-radius:50%;background:#e7d6b0;font-weight:900}#board .r1{background:#f5b400}#board .r2{background:#c3c7cc}#board .r3{background:#d9935a}
@@ -1271,7 +1302,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
       <label>名字<input id="nick" maxlength="10" autocomplete="off" placeholder="最多 10 個字"></label>
       <button id="create" class="big">建立房間</button>
       <form id="joinForm"><input id="code" aria-label="房號" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="朋友的 5 位數房號"><button id="join">加入</button></form>
-      <p id="netMsg" role="status"></p>
+      <p id="netMsg" role="status"></p><p id="safe">玩家之間是直接連線，同房的人有辦法查到彼此的 IP 位址，請和認識的人玩。</p>
       <div id="others"><button id="toLab">不連線，只和電腦玩</button><button id="roomClose">返回</button></div></div>
     <div id="lobby" hidden><div id="codeRow"><p>房號<b id="codeBig"></b></p><button id="share">邀請朋友</button></div>
       <ul id="members"></ul>
@@ -1280,11 +1311,15 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
   </div></section>
   <p id="stall" hidden>主機沒有回應，等待中……</p><p id="toast" role="status" hidden></p>
 
+  <section id="stats" hidden><div><h2>遊玩人數</h2><dl><div><dt>目前在線</dt><dd id="statNow">…</dd></div><div><dt>玩過的總人數</dt><dd id="statTotal">…</dd></div></dl><p id="statNote" role="status"></p><p>總人數以裝置計算，同一台只算一次。</p><a href="./">回到遊戲</a></div></section>
+
   <section id="result"><div id="cust"><div id="bigface"></div><div><p id="rank" hidden></p><div id="mine"><div id="stars" role="img"></div><p><b id="points"></b> <span>分</span></p></div><p id="react"></p></div></div><ul id="board" hidden></ul><p id="sum"></p><p id="tip" hidden></p><ul id="rows"></ul><p id="penalty" hidden></p><div id="next"><button id="again" class="big">再來一單</button><button id="home">選單</button></div></section>
 </div>
 
-<!-- Three.js：免費開源的 3D 函式庫，從公開 CDN 載入，不需要伺服器 -->
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" } }</script>
+<!-- Three.js：免費開源的 3D 函式庫，從公開 CDN 載入，不需要伺服器。integrity 是檔案的指紋，內容被動過手腳就不會執行 -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" },
+  "integrity": { "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js": "sha384-G204cH8yiGRBsIeOd0ayBXn7MSDuf0X5To614xt+2b1ApqNUxAWn/XqL8Xilauyd",
+    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js": "sha384-Aa12tAyxIBJJAFu3qP8FVQCMM0U5JQGdmu9Plhyw4kRdmajEzNw8jChNzDqgEu9x" } }</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -6733,7 +6768,7 @@ function playSound(e) {
      1. 把自己的操作傳給主機   2. 把主機傳來的狀態畫出來
    檔案裡的順序：打包狀態 → MirrorHost（客人畫面用的「鏡子」）→ net（房間與訊息）
    ══════════════════════════════════════════════════════════════ */
-const NET_VERSION = 1; // 訊息格式的版本。兩邊不同就不能一起玩
+const NET_VERSION = 2; // 訊息格式的版本。兩邊不同就不能一起玩
 
 // ---- 把一局的狀態壓成很小的一包數字，每秒傳約 18 次
 class Packer {
@@ -6786,7 +6821,8 @@ class Unpacker {
       return d.getInt16(at) / scale;
     }
     this.at += 4;
-    return d.getFloat32(at);
+    const v = d.getFloat32(at);
+    return Number.isFinite(v) ? v : 0;
   }
 }
 const POS = 400; // 位置的精細度：1/400 公分
@@ -7113,6 +7149,7 @@ const cleanName = (s, slot) =>
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '')
     .trim()
     .slice(0, 10) || `玩家${slot + 1}`;
+const number = (v, lo, hi) => (Number.isFinite(v) ? clamp(v, lo, hi) : max(0, lo)); // 只收合理範圍內的數字
 const unit = (v) => clamp(Number.isFinite(v) ? v : 0, -1, 1);
 
 const net = {
@@ -7141,6 +7178,8 @@ const net = {
       if (window.Peer) return ok();
       const s = document.createElement('script');
       s.src = CONFIG.online.library;
+      s.integrity = CONFIG.online.libraryHash;
+      s.crossOrigin = 'anonymous';
       s.onload = () => ok();
       s.onerror = () => {
         this.lib = null;
@@ -7220,11 +7259,18 @@ const net = {
             this.conn === conn &&
             game.host instanceof MirrorHost &&
             game.state !== 'lobby' &&
-            game.host.receive(d)
+            this.guard(() => game.host.receive(d))
           );
-        const m = JSON.parse(d);
-        if (m.t === 'no') return fail({ type: m.why });
+        let m;
+        try {
+          m = JSON.parse(d);
+        } catch {
+          return;
+        }
+        if (!m || typeof m !== 'object') return;
+        if (m.t === 'no') return fail({ type: String(m.why) });
         if (m.t === 'yes') {
+          if (![1, 2, 3].includes(m.slot)) return fail({ type: 'closed' });
           clearTimeout(t);
           peer.off('error', fail);
           conn.off('error', fail);
@@ -7233,7 +7279,7 @@ const net = {
           Object.assign(this, { role: 'client', peer, conn, code, slot: m.slot, phase: 'lobby' });
           this.watch();
           ok();
-        } else if (this.conn === conn) this.fromHost(m);
+        } else if (this.conn === conn) this.guard(() => this.fromHost(m));
       });
     });
   },
@@ -7303,7 +7349,15 @@ const net = {
 
   // ---- 主機：客人進出 -----------------------------------------------------
   welcome(conn) {
-    let link = null;
+    if ((this.waiting ??= new Set()).size >= 8) return void conn.close();
+    this.waiting.add(conn); // 同時最多 8 個還沒報名字的連線
+    const late = setTimeout(() => {
+      this.waiting.delete(conn);
+      if (!link) conn.close();
+    }, 10000);
+    let link = null,
+      since = 0,
+      count = 0;
     const refuse = (why) => {
       conn.send(JSON.stringify({ t: 'no', why }));
       setTimeout(() => conn.close(), 600);
@@ -7318,11 +7372,19 @@ const net = {
         return;
       }
       if (!m || this.role !== 'host') return;
+      const now = performance.now();
+      if (now - since > 1000) {
+        since = now;
+        count = 0;
+      }
+      if (++count > 200) return link ? this.drop(link) : void conn.close(); // 正常一秒約 30 則，多太多就是有人搗亂
       if (link) {
-        link.heard = performance.now();
+        link.heard = now;
         return this.links.includes(link) ? this.fromClient(link, m) : undefined;
       }
       if (m.t !== 'hello') return;
+      clearTimeout(late);
+      this.waiting.delete(conn);
       if (m.v !== NET_VERSION) return refuse('version');
       const slot = [1, 2, 3].slice(0, CONFIG.online.maxPlayers - 1).find((n) => !this.links.some((k) => k.slot === n));
       if (!slot) return refuse('full');
@@ -7332,9 +7394,26 @@ const net = {
       this.announce();
       game.toast(tr('{0} 加入了', showName(link.name, true)));
     });
-    const bye = () => link && this.drop(link);
+    const bye = () => {
+      clearTimeout(late);
+      this.waiting.delete(conn);
+      if (link) this.drop(link);
+    };
     conn.on('close', bye);
     conn.on('error', bye);
+  },
+  kick(slot) {
+    const k = this.links.find((q) => q.slot === slot);
+    if (!k) return;
+    k.conn.open && k.conn.send(JSON.stringify({ t: 'kick' }));
+    const { conn } = k;
+    k.conn = {
+      open: false,
+      close() {
+        setTimeout(() => conn.close(), 400);
+      },
+    };
+    this.drop(k);
   },
   drop(link) {
     if (!this.links.includes(link)) return;
@@ -7452,21 +7531,118 @@ const net = {
   },
 
   // ---- 客人：收到主機的消息 ---------------------------------------------------
+  // 主機也可能是被改過的程式，所以收到的東西都先檢查；看不懂就離開房間，不要硬用
+  guard(work) {
+    try {
+      work();
+    } catch (e) {
+      console.warn('主機的資料有問題', e);
+      this.lost('主機傳來的資料有問題，已離開房間');
+    }
+  },
+  cleanMembers(list) {
+    const out = [];
+    for (const m of list.slice(0, 4))
+      if ([0, 1, 2, 3].includes(m.slot) && !out.some((k) => k.slot === m.slot))
+        out.push({
+          slot: m.slot,
+          playing: !!m.playing,
+          bot: !!m.bot,
+          name: m.bot ? CONFIG.players.list[m.slot].name : cleanName(m.name, m.slot),
+        });
+    return out;
+  },
+  cleanEvent([t, id, e]) {
+    const types = [
+      'jump',
+      'land',
+      'bump',
+      'roll',
+      'tap',
+      'stuck',
+      'pressed',
+      'free',
+      'dash',
+      'slam',
+      'slammed',
+      'scald',
+      'spray',
+      'blown',
+      'drip',
+    ];
+    if (!types.includes(e?.type)) return null;
+    const out = { type: e.type },
+      most = { speed: 60, firmness: 1, power: 2, count: 4, x: 40, z: 40, range: 40, angle: 180, hits: 4 };
+    for (const k in most) if (k in e) out[k] = number(e[k], -most[k], most[k]);
+    if (e.dir) out.dir = [0, 1].map((i) => number(e.dir[i], -1, 1));
+    return [number(t, 0, 1e6), id, out];
+  },
+  // 成績裡的文字全部用自己這邊的，只從主機拿數字
+  cleanResults(list) {
+    return game.host.players.map((p) => {
+      const r = list.find((k) => k.id === p.id)?.r ?? {},
+        { food, order } = p,
+        parts = (food.regions ?? []).map((q) => q.name),
+        n = (v, hi = 2) => number(v, 0, hi),
+        stars = Math.round(n(r.stars, 3));
+      const faces = (r.faces ?? [])
+        .slice(0, food.faces)
+        .map((f, i) => ({
+          name: food.faceNames?.[i] ?? `第 ${i + 1} 面`,
+          value: n(f.value),
+          target: n(f.target),
+          score: n(f.score, 1),
+          burnt: n(f.burnt, 1),
+          spread: n(f.spread),
+          burntParts: parts.filter((s) => f.burntParts?.includes?.(s)),
+        }));
+      const cores = (r.cores ?? [])
+        .slice(0, 3)
+        .map((c, i) => ({
+          name: (r.cores.length > 1 && parts[i]) || food.coreName || '內芯',
+          value: n(c.value),
+          target: n(c.target),
+          perfect: n(c.perfect, 1),
+          score: n(c.score, 1),
+          atLeast: !!order.atLeast,
+        }));
+      return {
+        id: p.id,
+        r: {
+          stars,
+          faces,
+          cores,
+          total: Math.round(n(r.total, 100)),
+          penalty: n(r.penalty, 100),
+          burnt: n(r.burnt, 1),
+          miss: n(r.miss, 10),
+          failed: r.failed ? '滑落到烤網上了' : '',
+        },
+      };
+    });
+  },
   fromHost(m) {
+    if (m.t === 'kick') return this.lost('主機把你請出房間了');
     if (m.t === 'lobby') {
-      this.members = m.members;
-      this.phase = m.phase;
+      this.members = this.cleanMembers(m.members);
+      this.phase = m.phase === 'playing' ? 'playing' : 'lobby';
       if (m.phase === 'lobby' && game.state !== 'lobby') game.enterLobby();
       else game.showRoom();
     }
     if (m.t === 'start') {
-      this.members = m.members;
+      this.members = this.cleanMembers(m.members);
       this.phase = 'playing';
       game.startMirror(m);
     }
     if (!(game.host instanceof MirrorHost)) return;
-    if (m.t === 'ev') game.host.hear(m.l);
-    if (m.t === 'end' && game.state !== 'lobby') game.finish(m.results);
+    if (m.t === 'ev')
+      game.host.hear(
+        m.l
+          .slice(0, 200)
+          .map((v) => this.cleanEvent(v))
+          .filter(Boolean),
+      );
+    if (m.t === 'end' && game.state !== 'lobby') game.finish(this.cleanResults(m.results));
   },
   // 客人：把搖桿和按鍵傳給主機。有變化才傳，沒變化也每 0.2 秒報一次平安
   sendInput({ x, z, hold, charge }) {
@@ -7492,9 +7668,82 @@ const net = {
       library: '下載不到連線工具，請檢查網路。',
     };
     return tr(
-      T[e?.type] ??
+      (Object.hasOwn(T, e?.type) ? T[e.type] : null) ??
         '連不上連線服務。請檢查網路再試一次。如果你是在 Claude 的預覽裡玩，這裡不能多人連線，請改用 GitHub Pages 的網址，或直接打開 index.html。',
     );
+  },
+};
+
+/* ══════════════════════════════════════════════════════════════
+   遊玩人數。只送出「有人在玩」，不送名字、房號或任何能認出玩家的代碼
+   在網址後面加上 ?stats 就能看到數字，例如 https://…/BbQ-game/?stats
+   ══════════════════════════════════════════════════════════════ */
+const stats = {
+  viewing: /[?&]stats\b/.test(location.search),
+  counted: false,
+  call(action, key) {
+    const C = CONFIG.stats;
+    return fetch(`${C.server}/${action}/${C.space}/${key}`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+    })
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? { value: 0 } : Promise.reject(new Error(r.status))))
+      .then((d) => Number(d.value) || 0);
+  },
+  get on() {
+    return CONFIG.stats.enabled && location.protocol === 'https:';
+  },
+  // 遊戲開著、畫面也看得到時，每隔一段時間報到一次。過去一段報到時間內有幾次，就是幾個人在線
+  start() {
+    if (this.viewing) return this.watch();
+    if (!this.on) return;
+    const beat = () => {
+      if (!document.hidden) this.call('hit', 'beats').catch(() => {});
+    };
+    beat();
+    setInterval(beat, CONFIG.stats.beatSeconds * 1000);
+  },
+  // 同一台裝置只算一次：真的開始烤第一局時才算
+  played() {
+    if (this.counted || !this.on || this.viewing) return;
+    this.counted = true;
+    try {
+      if (localStorage.getItem('bbq-counted')) return;
+      localStorage.setItem('bbq-counted', '1');
+    } catch {
+      return;
+    } // 無痕模式記不住，就不算，避免重複
+    this.call('hit', 'players').catch(() => {
+      try {
+        localStorage.removeItem('bbq-counted');
+      } catch {
+        /* 下次再試 */
+      }
+    });
+  },
+  // 統計畫面
+  watch() {
+    const seen = [],
+      W = CONFIG.stats.beatSeconds * 1000;
+    $('stats').hidden = false;
+    const look = async () => {
+      try {
+        const [beats, players] = await Promise.all([this.call('get', 'beats'), this.call('get', 'players')]),
+          now = performance.now();
+        seen.push([now, beats]);
+        while (seen.length > 1 && now - seen[1][0] >= W - 500) seen.shift();
+        const [t, v] = seen[0],
+          ready = now - t >= W - 500; // 和剛好一段報到時間以前比
+        $('statTotal').textContent = players;
+        $('statNow').textContent = ready ? max(0, beats - v) : '…';
+        $('statNote').textContent = tr(ready ? '每 10 秒更新一次' : '在線人數要等約 30 秒才算得出來');
+      } catch {
+        $('statNote').textContent = tr('現在讀不到統計服務，10 秒後再試');
+      }
+    };
+    look();
+    setInterval(look, 10000);
   },
 };
 
@@ -7916,6 +8165,7 @@ const game = {
     this.state = s;
     document.body.dataset.state = s;
     if (s !== 'play') quiet();
+    if (s === 'ready' || s === 'play') stats.played();
   },
 
   // 開新的一局：隨機抽食材、訂單、顧客。lab 是本機測試模式的設定，null = 單人
@@ -8019,11 +8269,13 @@ const game = {
   }, // 同一局每個人的食材和訂單都一樣，才公平
   // 客人：照主機給的食材和訂單開局。這裡建立的是只負責顯示的 MirrorHost
   startMirror({ food, order, customer, quote }) {
+    if (!CONFIG.foods.some((f) => f.id === food && f.orders[order]) || !CONFIG.customers.some((c) => c.id === customer))
+      throw new Error('看不懂的訂單');
     this.lab = null;
     this.food = CONFIG.foods.find((f) => f.id === food);
     this.order = this.food.orders[order];
     this.customer = CONFIG.customers.find((c) => c.id === customer);
-    this.quote = String(quote);
+    this.quote = String(quote).slice(0, 60);
     this.host = new MirrorHost(this.sameOrder(net.specs), net.slot);
     this.beginRound(net.slot);
     this.afterReady();
@@ -8096,6 +8348,12 @@ const game = {
               .map((s) => tr(s))
               .join(tr('、'));
         li.append(mark, name, note);
+        if (role === 'host' && m && slot && !m.bot) {
+          const out = document.createElement('button');
+          out.textContent = tr('請出');
+          out.onclick = () => net.kick(slot);
+          note.append(out);
+        }
         return li;
       }),
     );
@@ -8639,6 +8897,7 @@ try {
   window.GAME = game;
   Object.assign(game, { HostSim, MirrorHost, BOTS, labels, arena, fireField, separation, net, pack: packState }); // 方便在瀏覽器主控台除錯
   game.toMenu(); // 一打開：烤網和肉的特寫，加上開始選單
+  stats.start();
   invited(); // 從朋友的邀請連結打開：直接填好房號
   requestAnimationFrame((t) => game.loop(t));
 } catch (err) {
