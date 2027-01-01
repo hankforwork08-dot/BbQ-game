@@ -7026,7 +7026,7 @@ function separationPoint(hull, x, z) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   盤子上的 3D 食材：開局時是完美示範，結算時是自己這局真正烤出來的樣子
+   3D 食材：開局時是完美示範（沒有盤子），結算時是自己這局真正烤出來的樣子，放在瓷盤上
    開局示範：把這張訂單「完美烤好」的樣子，做成 3D 放在畫面中間慢慢轉
    要看內芯熟度的牛肉會切開，直接看到裡面的顏色
    ══════════════════════════════════════════════════════════════ */
@@ -7187,37 +7187,15 @@ class Showcase {
       );
       k.rotation.x = PI / 2;
       k.position.set(0, food.skewer.height - lo[1], 5);
-    } else {
-      const R = (wide + 0.45) * (gold ? 1.12 : 1),
-        plate = keep(
-          new THREE.Mesh(
-            new THREE.LatheGeometry(
-              PLATE.map(([x, y]) => new THREE.Vector2(x * R, y)),
-              gold ? 96 : 48,
-            ),
-            gold
-              ? goldMaterial()
-              : new THREE.MeshStandardMaterial({ color: '#3b3e47', roughness: 0.5, side: THREE.DoubleSide }),
-          ),
-        );
-      plate.position.y = -0.02;
-      if (gold) flute(plate.geometry, R);
     }
-    if (gold && onStick) {
-      const R = wide + 2.6,
-        plate = keep(
-          new THREE.Mesh(
-            new THREE.LatheGeometry(
-              PLATE.map(([x, y]) => new THREE.Vector2(x * R, y)),
-              96,
-            ),
-            goldMaterial(),
-          ),
-        );
-      flute(plate.geometry, R);
-      plate.position.y = -0.9;
-    }
-    this.radius = gold && onStick ? wide + 2.9 : (wide + (onStick ? 1.3 : 0.5)) * (gold ? 1.2 : 1);
+    const R = onStick ? wide + 2.6 : wide * 1.32 + 0.45;
+    this.sheen = { value: 0 };
+    if (piece)
+      keep(
+        // 結算才有盤子，開局示範只放食材
+        new THREE.Mesh(new THREE.LatheGeometry(plateShape(R), 72), porcelain(gold, this.sheen, wide)),
+      ).position.y = onStick ? -0.9 : -0.02;
+    this.radius = piece ? R * 1.06 : wide + (onStick ? 1.3 : 0.2);
     this.tall = size[1];
     this.spin = !this.cut && !onStick && !body.look.opens;
     this.time = 0;
@@ -7322,6 +7300,7 @@ class Showcase {
       a = 0.62;
     this.table.rotation.y = this.spin ? t * 1.25 - 0.5 : (this.cut ? 0.28 : 0.45) * sin(t * 1.4);
     this.table.scale.setScalar(0.6 + 0.4 * e);
+    this.sheen.value = t;
     if (this.shine) {
       this.shine.value = t;
       this.dot.value = min(W, H) * 0.13 * r.getPixelRatio();
@@ -7346,15 +7325,6 @@ class Showcase {
     r.setScissorTest(false);
   }
 }
-const PLATE = [
-  [0, -0.1],
-  [0.72, -0.1],
-  [0.8, -0.02],
-  [1, 0.28],
-  [1.02, 0.24],
-  [0.82, -0.3],
-  [0, -0.3],
-]; // 盤子的剖面：[半徑的比例, 高度]
 // 擺盤時哪一面朝上（食材自己的方向）：有調味料就選調味料多的那一面，沒有就照現在的樣子：扁的分正反面，骰子牛取最接近的一面，圓柱的保留滾到的角度
 function upside(body, stuck) {
   const m = body.whole.m,
@@ -7392,37 +7362,46 @@ function stand(P, up) {
   }
   return x;
 }
-// 黃金：直接算出拉絲金屬的反光，轉動時光帶會跟著跑，不需要環境貼圖，手機也很省
-function goldMaterial() {
+// 瓷盤的剖面：平坦的盤底，圓滑地轉上寬寬的盤緣，邊緣是圓的，底下有一圈盤腳
+function plateShape(R) {
+  const top = (x) => R * (0.055 * smooth(0.66, 0.77, x) + 0.06 * clamp((x - 0.7) / 0.3)),
+    T = R * 0.03,
+    out = [];
+  for (const x of [0, 0.35, 0.6, 0.65, 0.67, 0.69, 0.71, 0.73, 0.75, 0.78, 0.83, 0.9, 0.97]) out.push([x * R, top(x)]);
+  const e = R * 0.985,
+    y = top(0.985) - T / 2;
+  for (let a = 75; a >= -75; a -= 25) out.push([e + (cos((a * PI) / 180) * T) / 2, y + (sin((a * PI) / 180) * T) / 2]);
+  for (const [x, d] of [
+    [0.9, 0.028],
+    [0.78, 0.03],
+    [0.7, 0.05],
+    [0.64, 0.06],
+    [0.6, 0.06],
+    [0, 0.04],
+  ])
+    out.push([x * R, top(x) - d * R]);
+  return out.map(([x, h]) => new THREE.Vector2(x, h));
+}
+// 瓷器的釉面：白瓷或金釉。反光直接算出來，不需要環境貼圖，手機也很省。t 讓金盤上有一道光掃過去，food 是食材的半徑，用來畫底下的影子
+function porcelain(gold, t, food) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
+    uniforms: { t, gold: { value: gold ? 1 : 0 }, food: { value: food } },
     vertexShader:
       'varying vec3 n,v,o; void main(){ o=position; n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.); v=-q.xyz; gl_Position=projectionMatrix*q; }',
-    fragmentShader: `varying vec3 n,v,o; void main(){
-      vec3 N=normalize(n),V=normalize(v); if(!gl_FrontFacing) N=-N; if(dot(N,V)<0.) N=-N; float r=length(o.xz),a=atan(o.z,o.x);
-      vec3 T=normalize(cross(N,normalize(dFdx(v)*dFdy(r)-dFdy(v)*dFdx(r)+1e-5))); // 沿著同心圓的紋路方向
-      float groove=sin(r*26.)*.035; N=normalize(N+groove*normalize(cross(T,N)+1e-5));
-      vec3 L=normalize(vec3(-.45,.75,.5)),M=normalize(vec3(.7,.35,-.35)); vec3 R=reflect(-V,N);
-      float w=pow(abs(cos(a*2.+R.x*3.)),5.)*.5+pow(abs(cos(a*3.-1.+R.y*2.)),14.)*.35; // 放射狀的光帶
-      float s=pow(max(dot(R,L),0.),22.)*1.1+pow(max(dot(R,M),0.),40.)*.7,sky=smoothstep(-.4,.9,R.y);
-      vec3 c=mix(vec3(.19,.075,.008),vec3(.86,.47,.07),sky*.75+.12); c+=vec3(.75,.46,.12)*w*.62+vec3(1.,.86,.5)*s; c*=.93+.07*sin(r*26.);
-      gl_FragColor=vec4(c,1.);
+    fragmentShader: `#include <common>
+      varying vec3 n,v,o; uniform float t,gold,food; void main(){
+      vec3 N=normalize(n),V=normalize(v); if(dot(N,V)<0.) N=-N; vec3 W=inverseTransformDirection(N,viewMatrix),R=inverseTransformDirection(reflect(-V,N),viewMatrix);
+      float r=length(o.xz),fres=pow(1.-max(dot(N,V),0.),4.),shade=1.-.42*smoothstep(food*1.12,food*.45,r); // 食材底下的影子
+      float lit=max(dot(W,normalize(vec3(-.5,.9,.55))),0.),sky=smoothstep(-.35,1.,R.y);
+      float lamp=smoothstep(.93,.975,dot(R,normalize(vec3(-.42,.62,-.66))))+.7*smoothstep(.965,.985,dot(R,normalize(vec3(.62,.5,-.6)))),soft=smoothstep(.55,1.,dot(R,normalize(vec3(-.3,.6,-.74))));
+      vec3 white=mix(vec3(.3,.25,.23),vec3(.8,.775,.74),lit*.95)*(.9+.1*sky)+vec3(1.,.95,.87)*(lamp*.5+soft*.07+fres*.18);
+      float sweep=exp(-pow(((v.x+v.y*.35)/max(length(v),.01)*5.+mod(t,3.2)*2.4-3.2)*2.6,2.));
+      vec3 au=mix(vec3(.2,.07,.005),vec3(.87,.43,.04),clamp(lit*.62+sky*.42,0.,1.))+vec3(1.,.78,.34)*(lamp*.95+soft*.34+fres*.35)+vec3(1.,.8,.4)*sweep*.3;
+      gl_FragColor=vec4(mix(white,au,gold)*shade,1.);
       #include <colorspace_fragment>
     }`,
   });
-}
-// 盤緣的波浪紋，轉動時反光才會跳動
-function flute(geo, R) {
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      z = p.getZ(i),
-      r = Math.hypot(x, z),
-      k = smooth(0.74, 1, r / R),
-      w = cos(Math.atan2(z, x) * 24);
-    p.setXYZ(i, x * (1 + 0.018 * k * w), p.getY(i) + 0.07 * k * w, z * (1 + 0.018 * k * w));
-  }
-  geo.computeVertexNormals();
 }
 
 /* ══════════════════════════════════════════════════════════════
