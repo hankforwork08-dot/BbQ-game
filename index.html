@@ -250,47 +250,13 @@ const CONFIG = {
     peerOptions: {}, // 進階：想改用自己的連線伺服器時才需要填。留空 = 免費公用服務
   },
 
-  // ── 動物顧客 ─────────────────────────────────────────────
-  // 結算時出來打分數的動物。eats = 吃哪些食材（填食材的 id），'all' = 什麼都吃。
-  // reacts = 結算時說的話，依序是 0 星、1 星、2 星、3 星。改字就好，id 不要改（畫臉要用）
-  customers: [
-    {
-      id: 'lion',
-      name: '獅子',
-      eats: ['filet', 'cube', 'wing', 'matsusaka', 'sausage'],
-      reacts: ['吼！我寧願去啃樹皮！', '哼，勉強塞牙縫。', '不錯，本王很滿意。', '吼吼吼！封你當御廚！'],
-    },
-    {
-      id: 'otter',
-      name: '海獺',
-      eats: ['clam', 'prawn', 'tempura'],
-      reacts: ['我要拿石頭敲你的攤子！', '我先拿去海裡洗一洗……', '好吃！我抱著它漂一下。', '好吃到在海上轉三圈！'],
-    },
-    {
-      id: 'quokka',
-      name: '矮袋鼠',
-      eats: ['zucchini'],
-      reacts: ['我第一次笑不出來……', '我還在笑，但有點勉強。', '嘿嘿，好吃，來自拍一張！', '今天是我笑得最開心的一天！'],
-    },
-    {
-      id: 'crow',
-      name: '烏鴉',
-      eats: 'all',
-      reacts: ['我什麼都吃，但這個不行。', '嘎，我撿過更好吃的。', '嘎嘎！這個我要藏起來。', '嘎！我最亮的鈕扣送你！'],
-    },
-    {
-      id: 'bear',
-      name: '棕熊',
-      eats: ['wing', 'sausage', 'marshmallow'],
-      reacts: ['我還是回去冬眠好了。', '是肚子太餓才吃的喔。', '好吃，抱一個！', '太好吃了，我不冬眠了！'],
-    },
-    {
-      id: 'fox',
-      name: '狐狸',
-      eats: ['wing', 'matsusaka', 'tempura'],
-      reacts: ['這種騙術，連我都不敢用。', '老實說，差了一點點。', '不賴嘛，尾巴都搖了。', '好吃到我說不出謊話！'],
-    },
-  ],
+  // ── 結算畫面 ─────────────────────────────────────────────
+  result: {
+    goldForFirst: true, // 第一名（0 分不算）：黃金盤子加閃亮特效。false = 都用一般的盤子
+    goldWhenSolo: 3, // 單人沒有名次，拿到幾顆星才有黃金盤子。4 = 永遠不給
+    sparkles: 1, // 閃光的數量，1 = 一般，0 = 不要，2 = 兩倍
+    words: ['失敗了', '差一點', '很不錯！', '完美！'], // 評語，依序是 0、1、2、3 顆星
+  },
 
   // ── 食材設定表：新增食材 = 複製一筆 { ... }，改內容後貼在下一行 ──────
   foods: [
@@ -906,13 +872,19 @@ const ENGLISH = {
   '油脂讓火變大了，換個位置！': 'Grease fire growing. Move!',
 
   // 結算
-  '{0}要的是：{1}，{2}': '{0} wanted: {1}, {2}',
+  '{0}，{1}': '{0}, {1}',
+  '{0}：{1}': '{0}: {1}',
+  看細節: 'Details',
+  熟度剛剛好: 'Cooked just right',
+  失敗了: 'Failed',
+  差一點: 'Not quite',
+  '很不錯！': 'Nice!',
+  '完美！': 'Perfect!',
   '訣竅：{0}': 'Tip: {0}',
   '{0} 顆星': '{0} stars',
   分: 'pts',
   '{0} 分': '{0} pts',
   '第 {0} 名': 'No. {0}',
-  '獲勝！': 'You win!',
   '同分時，越接近目標熟度的排前面': 'Ties go to whoever was closest to the order',
   再來一單: 'Next order',
   再來一局: 'Play again',
@@ -1015,13 +987,6 @@ const ENGLISH = {
   '中間大火，每面約 9 秒，再躲到最外圈。': 'About 9s a side in the hot center, then hide at the edge.',
   '中間大火，每面約 3 秒就滾下一面，滾到每面都裂開。': 'Hot center, roll every 3s or so until every side splits.',
 
-  // 動物顧客
-  獅子: 'Lion',
-  海獺: 'Otter',
-  矮袋鼠: 'Quokka',
-  烏鴉: 'Crow',
-  棕熊: 'Bear',
-  狐狸: 'Fox',
   // 開局示範：要烤成什麼樣子
   '兩面金黃，裡面紅紅的': 'Golden outside, red inside',
   '兩面金黃，裡面粉紅色': 'Golden outside, pink inside',
@@ -1045,32 +1010,6 @@ const ENGLISH = {
   彩色巧克力米: 'Sprinkles',
   關火了: 'Fire off',
   '快擠進圈圈！要灑{0}了': 'Squeeze into the circle! {0} coming!',
-
-  // 動物顧客：結算（0、1、2、3 顆星）
-  '吼！我寧願去啃樹皮！': "Roar! I'd rather chew bark!",
-  '哼，勉強塞牙縫。': "Hmph. It'll fill a gap in my teeth.",
-  '不錯，本王很滿意。': 'Not bad. The king is pleased.',
-  '吼吼吼！封你當御廚！': 'ROAR! I name you Royal Chef!',
-  '我要拿石頭敲你的攤子！': "I'm getting my rock. Watch your stall!",
-  '我先拿去海裡洗一洗……': 'Let me just rinse this in the sea…',
-  '好吃！我抱著它漂一下。': "Yum! I'll float around hugging it.",
-  '好吃到在海上轉三圈！': 'So good I did three barrel rolls!',
-  '我第一次笑不出來……': "First time I can't smile…",
-  '我還在笑，但有點勉強。': "I'm still smiling. Barely.",
-  '嘿嘿，好吃，來自拍一張！': 'Hehe, yummy! Selfie time!',
-  '今天是我笑得最開心的一天！': 'Biggest smile of my whole life!',
-  '我什麼都吃，但這個不行。': 'I eat anything. Not this.',
-  '嘎，我撿過更好吃的。': "Caw. I've had better from a bin.",
-  '嘎嘎！這個我要藏起來。': "Caw caw! I'm stashing this one.",
-  '嘎！我最亮的鈕扣送你！': 'CAW! Take my shiniest button!',
-  '我還是回去冬眠好了。': "I'm going back to hibernation.",
-  '是肚子太餓才吃的喔。': "I only ate it because I'm starving.",
-  '好吃，抱一個！': 'Yummy! Bear hug!',
-  '太好吃了，我不冬眠了！': 'So good I cancelled winter!',
-  '這種騙術，連我都不敢用。': "Even I wouldn't pull a trick like this.",
-  '老實說，差了一點點。': 'Honestly? Just a bit off.',
-  '不賴嘛，尾巴都搖了。': "Not bad. My tail's wagging.",
-  '好吃到我說不出謊話！': "So good I can't even lie about it!",
 };
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
@@ -1143,8 +1082,8 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 /* 名次表 */
 #board{display:grid;gap:4px}#board li{display:grid;grid-template-columns:28px 24px 1fr auto 3.6em;gap:8px;align-items:center;font-size:16px;padding:4px 8px;border-radius:10px}#board .me{background:#ffe08a;font-weight:900}
 #board strong{display:grid;place-content:center;width:28px;height:28px;border-radius:50%;background:#e7d6b0;font-weight:900}#board .r1{background:#f5b400}#board .r2{background:#c3c7cc}#board .r3{background:#d9935a}
-#board b{display:grid;place-content:center;height:24px;border-radius:6px}#board i{font-style:normal;color:#d98a00;letter-spacing:1px}#board s{text-decoration:none;color:#dccba6}#board em{font-style:normal;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}#board .note{display:block;font-size:13px;padding:0 8px}
-#rank{font-size:34px;font-weight:900;line-height:1.1;color:var(--red);white-space:nowrap}#rank small{font-size:.6em;margin-left:8px}#mine{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-weight:900;font-size:18px}#points{font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+#board b{display:grid;place-content:center;height:24px;border-radius:6px}#board i{font-style:normal;color:#d98a00;letter-spacing:1px}#board s{text-decoration:none;color:#dccba6}#board em{font-style:normal;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+#rank{font-size:30px;font-weight:900;line-height:1.1;color:var(--red);white-space:nowrap}#rank small{font-size:.6em;margin-left:8px}#mine{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-weight:900;font-size:18px}#points{font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
 .see{opacity:.3}#pad,#flip{transition:opacity .2s}
 #flip.count{background:#5a1510;animation:hurry .3s infinite alternate}#flip.count #charge{background:#1fae54}@keyframes hurry{to{scale:1.06}}
 /* 操控 */
@@ -1160,19 +1099,17 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #swipe{display:none;position:absolute;right:calc(var(--sr) + 6px);bottom:calc(30px + var(--sb));max-width:9em;text-align:right;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 /* 開局說明：疊在烤網畫面上方，不擋住自己的食材 */
 #ready{position:absolute;inset:0;z-index:4;grid-template:auto min(96vw,50vh) auto auto/minmax(0,1fr);align-content:center;justify-items:center;text-align:center;gap:4px;padding:calc(7vh + var(--st)) calc(var(--sr) + 14px) calc(9vh + var(--sb)) calc(var(--sl) + 14px);pointer-events:none;text-shadow:0 2px 8px #000a}
-#bigface svg{display:block;width:100%;height:auto}#briefStage{width:100%;height:100%;min-height:0}#briefName{font-size:38px;font-weight:900;line-height:1.2;color:var(--yel)}#briefName small{display:block;font-size:.62em;color:var(--paper)}
+#briefStage{width:100%;height:100%;min-height:0}#briefName{font-size:38px;font-weight:900;line-height:1.2;color:var(--yel)}#briefName small{display:block;font-size:.62em;color:var(--paper)}
 #briefHow{font-size:27px;font-weight:900;line-height:1.3;text-wrap:balance}#briefMove{font-size:17px;line-height:1.4;opacity:.9;text-wrap:balance}
 #order.play{justify-content:start;gap:1px}#tip{font-size:14px;line-height:1.45}
 #count{position:absolute;right:calc(18px + var(--sr));top:calc(12px + var(--st));font-size:60px;font-weight:900;line-height:1;min-width:.7em;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
 [data-state=ready] :is(#order,#clock,#corner){display:none}
 /* 結算：橫向時在右側分兩欄，直向時在下方 */
 #result{position:absolute;right:var(--sr);top:50%;translate:0 -50%;width:min(430px,46vw);max-height:calc(100% - 20px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 18px;gap:12px;color-scheme:light}
-#cust{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center}
-#bigface{border-radius:14px;overflow:hidden}
-#react{font-weight:700;font-size:17px;line-height:1.4;margin-top:6px}
-#stars{display:flex;gap:4px}#stars svg{width:46px;height:46px;fill:#dccba6}
+#say{font-size:18px;line-height:1.4}#verdict{font-weight:900;font-size:1.25em;margin-right:6px}#tie{font-size:14px}#more summary{min-height:32px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}#more[open]{display:grid;gap:10px}[data-first=true] #rank{color:#a86400}
+#stars{display:flex;gap:2px}#stars svg{width:30px;height:30px;fill:#dccba6}
 #stars .on{fill:#f5a800;animation:pop .35s backwards}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}}
-#sum{font-weight:900;font-size:18px}
+#sum{font-weight:700;font-size:16px}
 #rows{display:grid;gap:12px}#rows li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline}
 #rows em{font-style:normal;font-weight:900}#rows div{grid-column:1/-1;position:relative;height:12px;border-radius:6px}
 #rows .surf{background:linear-gradient(90deg,#d64e52,#e2b28c 18%,#e89e3a 45%,#a85e22 62%,#4a2210 78%,#17100e 82%)}
@@ -1194,7 +1131,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #temp{font-size:25px}#want{font-size:15px}#clock{width:62px;height:62px}#time{font-size:27px}
 #alert{font-size:16px}
 #flip{width:100px;height:100px}#act{bottom:calc(16px + var(--sb))}#pad{bottom:calc(14px + var(--sb));width:124px}#keys{display:none!important}
-#result{width:min(480px,58vw);padding:10px 14px;gap:6px}#cust{grid-template-columns:58px 1fr;gap:10px}#stars svg{width:30px;height:30px}#react{font-size:15px;margin:0}#sum{font-size:16px}#board:not([hidden])~#tip{display:none}#rows{gap:5px}#again{min-height:44px}#rows .many{gap:3px 12px;font-size:13px}#board{gap:1px}#board li{font-size:14px;padding:1px 8px}#board strong{width:22px;height:22px}#board b{height:20px}#rank{font-size:24px}#points{font-size:26px}#mine{font-size:15px}}
+#result{width:min(440px,52vw);padding:10px 14px;gap:6px}#stars svg{width:30px;height:30px}#say{font-size:15px}#more summary{min-height:30px}#sum{font-size:16px}#rows{gap:5px}#again{min-height:44px}#rows .many{gap:3px 12px;font-size:13px}#board{gap:1px}#board li{font-size:14px;padding:1px 8px}#board strong{width:22px;height:22px}#board b{height:20px}#rank{font-size:24px}#points{font-size:26px}#mine{font-size:15px}}
 /* 直向 */
 @media(orientation:portrait){
 #modes{bottom:auto;top:calc(68px + var(--st));gap:4px}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(118px + var(--st))}
@@ -1259,7 +1196,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 
   <section id="stats" hidden><div><h2>遊玩人數</h2><dl><div><dt>目前在線</dt><dd id="statNow">…</dd></div><div><dt>玩過的總人數</dt><dd id="statTotal">…</dd></div></dl><p id="statNote" role="status"></p><p>總人數以裝置計算，同一台只算一次。</p><a href="./">回到遊戲</a></div></section>
 
-  <section id="result"><div id="cust"><div id="bigface"></div><div><p id="rank" hidden></p><div id="mine"><div id="stars" role="img"></div><p><b id="points"></b> <span>分</span></p></div><p id="react"></p></div></div><ul id="board" hidden></ul><p id="sum"></p><p id="tip" hidden></p><ul id="rows"></ul><p id="penalty" hidden></p><div id="next"><button id="again" class="big">再來一單</button><button id="home">選單</button></div></section>
+  <section id="result"><p id="sum"></p><div id="mine"><p id="rank" hidden></p><div id="stars" role="img"></div><p><b id="points"></b> <span>分</span></p></div><p id="say"><b id="verdict"></b> <span id="react"></span></p><ul id="board" hidden></ul><details id="more"><summary>看細節</summary><p id="tip" hidden></p><ul id="rows"></ul><p id="penalty" hidden></p><p id="tie" hidden>同分時，越接近目標熟度的排前面</p></details><div id="next"><button id="again" class="big">再來一單</button><button id="home">選單</button></div></section>
 </div>
 
 <!-- Three.js：免費開源的 3D 函式庫，從公開 CDN 載入，不需要伺服器。integrity 是檔案的指紋，內容被動過手腳就不會執行 -->
@@ -5455,7 +5392,7 @@ function foodMaterial(food, look, U, cut = false) {
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vP,vQ,vW; varying float vB,vC,vPart; flat varying vec3 vF; uniform float uTime,uGold,uBurn,uHeat,uRim,uMarks,uMarkStart,uUneven,uGlow,uGloss,uWet; uniform vec3 uFireColor,uRimColor,uOwner; ${cut ? 'uniform float uCut,uCutCore; uniform vec3 uCutBox;' : ''} ${NOISE}
+        varying vec3 vP,vQ,vW; varying float vB,vC,vPart; flat varying vec3 vF; uniform float uTime,uGold,uBurn,uHeat,uRim,uMarks,uMarkStart,uUneven,uGlow,uGloss,uWet; uniform vec3 uFireColor,uRimColor,uOwner; ${cut ? 'uniform float uCut,uCutCore; uniform vec3 uCutBox,uCutDir;' : ''} ${NOISE}
         // 底面小圖用的對照色：藍 = 生、綠 = 剛好、紅 = 焦
         float gR,gChar,gH=0.,gG=0.,gW=0.,gK=1.; vec3 gN;`,
       )
@@ -5483,7 +5420,7 @@ function foodMaterial(food, look, U, cut = false) {
         gR=mix(R,.95,gChar); gH=H*${(look.size ?? 1).toFixed(3)}+${look.real ? 'gChar*noise(P*3.)*.08' : '0.'}; gG=G*(1.-gChar*.75)*uGloss; gW=W*(1.-gChar)*uWet; ${
           !cut
             ? ''
-            : hex(`if(vP.x*uCut<0.){ // 切面：外圈焦香，越往中間越接近內芯的熟度
+            : hex(`if(dot(vP,uCutDir)*uCut<0.){ // 切面：外圈焦香，越往中間越接近內芯的熟度
           float cy=abs(vW.y-uCutBox.x)/uCutBox.y,cz=abs(vW.z)/uCutBox.z,ed=pow(pow(cy,4.)+pow(cz,4.),.25),fb=noise(vec3(vW.y*9.,vW.z*3.,2.))-.5,dn=uCutCore+(1.05-uCutCore)*pow(clamp(ed,0.,1.),3.2)+fb*.05;
           vec3 ic=mix(#8c0f22,#bf2233,smoothstep(.15,.36,dn)); ic=mix(ic,#dd6468,smoothstep(.38,.53,dn)); ic=mix(ic,#d59a8c,smoothstep(.56,.72,dn)); ic=mix(ic,#a98064,smoothstep(.74,.9,dn)); ic*=.93+.3*fb; ic=mix(ic,gold,smoothstep(.9,.97,ed+fb*.04));
           col=ic; gH=fb*.03; gG=.25; gW=.25; gR=.45; }`)
@@ -6803,6 +6740,10 @@ function playSound(e) {
     tone(1320, 1300, 0.5, 0.25);
     tone(990, 980, 0.7, 0.2);
   }
+  if (e.type === 'win')
+    [523, 659, 784, 1047, 1319].forEach((f, i) =>
+      setTimeout(() => tone(f, f, i > 3 ? 0.9 : 0.22, 0.2, 'triangle'), i * 95),
+    );
   if (e.type === 'star') tone(520 + e.i * 180, 1040 + e.i * 360, 0.25, 0.22, 'triangle');
 }
 
@@ -6921,9 +6862,6 @@ class Season {
     this.spare = [this.mesh, this.ring, this.pad, this.fill];
     for (const m of this.spare) view.scene.add(m);
     this.o = new THREE.Object3D();
-    this.up = new THREE.Vector3(0, 1, 0);
-    this.n = new THREE.Vector3();
-    this.q = new THREE.Quaternion();
     this.tints = K.tints.map(color);
   }
   dispose() {
@@ -7021,7 +6959,7 @@ class Season {
   }
   draw(t) {
     if (!this.on) return;
-    const { o, n, q, up, mesh, clock: c } = this,
+    const { o, mesh, clock: c } = this,
       T = CONFIG.topping,
       f = c - T.circleSeconds,
       on = c >= 0 && f < T.fallSeconds + 0.3,
@@ -7045,32 +6983,35 @@ class Season {
       put(d);
     }
     for (const s of this.stuck) {
-      const { body, mesh: m } = s.piece,
-        p = body.position,
-        I = body.index,
-        v = [0, 1, 2].map((k) => I[s.tri * 3 + k] * 3),
-        e = (k, d) => p[v[k] + d];
+      const { body, mesh: m } = s.piece;
       if (!m.visible) continue;
-      const ux = e(1, 0) - e(0, 0),
-        uy = e(1, 1) - e(0, 1),
-        uz = e(1, 2) - e(0, 2),
-        wx = e(2, 0) - e(0, 0),
-        wy = e(2, 1) - e(0, 1),
-        wz = e(2, 2) - e(0, 2);
-      n.set(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx).normalize();
-      o.position
-        .set((e(0, 0) + e(1, 0) + e(2, 0)) / 3, (e(0, 1) + e(1, 1) + e(2, 1)) / 3, (e(0, 2) + e(1, 2) + e(2, 2)) / 3)
-        .addScaledVector(n, 0.05)
-        .multiply(m.scale)
-        .add(m.position);
-      o.quaternion.setFromUnitVectors(up, n).multiply(q.setFromEuler(SPIN.set(s.tip, s.turn, s.tip)));
+      sitOn(o, body.position, body.index, s);
+      o.position.multiply(m.scale).add(m.position);
       put(s);
     }
     mesh.count = i;
     mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
   }
 }
-const SPIN = new THREE.Euler();
+const SPIN = new THREE.Euler(),
+  UP = new THREE.Vector3(0, 1, 0),
+  FACE = new THREE.Vector3(),
+  QSPIN = new THREE.Quaternion();
+// 把一顆調味料 s 擺在第 s.tri 個三角面上，朝向跟著那一面
+function sitOn(o, p, I, s) {
+  const v = [0, 1, 2].map((k) => I[s.tri * 3 + k] * 3),
+    e = (k, d) => p[v[k] + d],
+    mid = (d) => (e(0, d) + e(1, d) + e(2, d)) / 3;
+  const ux = e(1, 0) - e(0, 0),
+    uy = e(1, 1) - e(0, 1),
+    uz = e(1, 2) - e(0, 2),
+    wx = e(2, 0) - e(0, 0),
+    wy = e(2, 1) - e(0, 1),
+    wz = e(2, 2) - e(0, 2);
+  FACE.set(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx).normalize();
+  o.position.set(mid(0), mid(1), mid(2)).addScaledVector(FACE, 0.05);
+  o.quaternion.setFromUnitVectors(UP, FACE).multiply(QSPIN.setFromEuler(SPIN.set(s.tip, s.turn, s.tip)));
+}
 // 點是不是在凸多邊形裡面
 function separationPoint(hull, x, z) {
   let s = 0;
@@ -7085,6 +7026,7 @@ function separationPoint(hull, x, z) {
 }
 
 /* ══════════════════════════════════════════════════════════════
+   盤子上的 3D 食材：開局時是完美示範，結算時是自己這局真正烤出來的樣子
    開局示範：把這張訂單「完美烤好」的樣子，做成 3D 放在畫面中間慢慢轉
    要看內芯熟度的牛肉會切開，直接看到裡面的顏色
    ══════════════════════════════════════════════════════════════ */
@@ -7106,13 +7048,14 @@ class Showcase {
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      uniforms: { a: { value: 0 } },
+      uniforms: { a: { value: 0 }, deep: { value: 0 } },
       vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader:
-        'varying vec2 p; uniform float a; void main(){ gl_FragColor=vec4(.035,.014,.01,a*(.76-.24*smoothstep(.5,1.3,length(p)))); }',
+        'varying vec2 p; uniform float a,deep; void main(){ gl_FragColor=vec4(.035,.014,.01,a*mix(.76-.24*smoothstep(.5,1.3,length(p)),.93,deep)); }',
     });
     this.veil = new THREE.Scene();
     this.dark = veil.uniforms.a;
+    this.deep = veil.uniforms.deep;
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veil);
     quad.frustumCulled = false;
     this.veil.add(quad);
@@ -7124,12 +7067,14 @@ class Showcase {
       m.material.dispose();
     }
     this.spare = [];
+    this.shine = null;
   }
-  // 換成另一張訂單
-  set(food, order) {
-    if (this.food === food && this.order === order) return;
+  // 換成另一張訂單。有 piece = 結算：照那塊食材真正的熟度、朝上的面和黏到的調味料來擺。gold = 黃金盤子
+  set(food, order, piece = null, gold = false) {
+    if (!piece && !this.piece && this.food === food && this.order === order) return;
     this.clear();
-    Object.assign(this, { food, order });
+    Object.assign(this, { food, order, piece, gold });
+    this.deep.value = piece ? 1 : 0;
     const body = createBody(food),
       heat = new Cooking(food, body),
       v = (value) => ({ value }),
@@ -7138,12 +7083,26 @@ class Showcase {
         this.spare.push(m);
         return m;
       };
+    const real = piece?.body,
+      stuck = real ? this.view.season.stuck.filter((g) => g.piece === piece) : [],
+      up = real ? upside(real, stuck) : [0, 1, 0],
+      onStick = !!food.skewer && !real?.slipped;
+    if (real) {
+      const h = piece.player.heat;
+      heat.zones.forEach((z, i) => (z.value = h.zones[i].value));
+      heat.cores.forEach((c, i) => (c.value = h.cores[i].value));
+      heat.shape = h.shape;
+      heat.puff = h.puff;
+      if (body.skewer) body.skewer.angle = Math.atan2(-up[2], up[1]);
+    }
     // 完美的狀態：每一面都是目標上色值，內芯是目標熟度
-    heat.faces.forEach((zones, i) => zones.forEach((z) => (z.value = order.surface?.[i] ?? food.goldenValue)));
-    heat.setCore(order.core ?? 0);
-    if (food.special.includes('膨脹')) heat.puff = heat.shape = 0.85;
+    else {
+      heat.faces.forEach((zones, i) => zones.forEach((z) => (z.value = order.surface?.[i] ?? food.goldenValue)));
+      heat.setCore(order.core ?? 0);
+      if (food.special.includes('膨脹')) heat.puff = heat.shape = 0.85;
+    }
     if (food.special.includes('階段制')) heat.specials.forEach((s) => s.tick(heat, 0));
-    body.droop = food.skewer ? 0.12 : 0;
+    body.droop = real ? real.droop : food.skewer ? 0.12 : 0;
     for (let i = 0; i < 2; i++) {
       body.reshape(heat.shapeProgress);
       if (body.skewer) body.moveTo(0, 0);
@@ -7156,7 +7115,16 @@ class Showcase {
       }
     }
     heat.paint();
+    if (real?.slipped) {
+      const p = body.position;
+      for (let i = 0; i < p.length; i += 3) {
+        p[i] *= 1.3;
+        p[i + 1] *= 0.42;
+        p[i + 2] *= 1.3;
+      }
+    } // 滑落的棉花糖：攤成一團
     const P = body.position,
+      side = body.skewer ? [1, 0, 0] : stand(P, up),
       lo = [1e3, 1e3, 1e3],
       hi = [-1e3, -1e3, -1e3];
     for (let i = 0; i < P.length; i++) {
@@ -7175,7 +7143,8 @@ class Showcase {
       uOwner: v(color('#000000')),
       uRim: v(0.5),
       uMarks: v(0),
-      uCutCore: v(order.core ?? 1),
+      uCutCore: v(heat.core),
+      uCutDir: v(new THREE.Vector3(...side)),
       uCutBox: v(new THREE.Vector3(size[1] / 2, size[1] / 2, size[2] / 2)),
     };
     this.cut = !!body.look.cut;
@@ -7199,9 +7168,17 @@ class Showcase {
         m.position.set(s * size[2] * 0.53, 0, size[0] * 0.17);
         m.rotation.y = s * 1.2;
       }
+      if (stuck.length)
+        this.sprinkle(
+          stuck.filter((g) => !s || [0, 1, 2].reduce((a, k) => a + P[body.index[g.tri * 3 + k] * 3], 0) * s > 0),
+          at,
+          body.index,
+          m,
+          keep,
+        );
     }
     const wide = this.cut ? size[2] * 1.12 : Math.hypot(size[0], size[2]) / 2;
-    if (food.skewer) {
+    if (onStick) {
       const k = keep(
         new THREE.Mesh(
           new THREE.CylinderGeometry(0.13, 0.13, 14, 6),
@@ -7211,30 +7188,124 @@ class Showcase {
       k.rotation.x = PI / 2;
       k.position.set(0, food.skewer.height - lo[1], 5);
     } else {
-      const R = wide + 0.45,
+      const R = (wide + 0.45) * (gold ? 1.12 : 1),
         plate = keep(
           new THREE.Mesh(
             new THREE.LatheGeometry(
-              [
-                [0, -0.1],
-                [R * 0.72, -0.1],
-                [R * 0.8, -0.02],
-                [R, 0.28],
-                [R * 1.02, 0.24],
-                [R * 0.82, -0.3],
-                [0, -0.3],
-              ].map(([x, y]) => new THREE.Vector2(x, y)),
-              48,
+              PLATE.map(([x, y]) => new THREE.Vector2(x * R, y)),
+              gold ? 96 : 48,
             ),
-            new THREE.MeshStandardMaterial({ color: '#3b3e47', roughness: 0.5, side: THREE.DoubleSide }),
+            gold
+              ? goldMaterial()
+              : new THREE.MeshStandardMaterial({ color: '#3b3e47', roughness: 0.5, side: THREE.DoubleSide }),
           ),
         );
       plate.position.y = -0.02;
+      if (gold) flute(plate.geometry, R);
     }
-    this.radius = wide + (food.skewer ? 1.3 : 0.5);
+    if (gold && onStick) {
+      const R = wide + 2.6,
+        plate = keep(
+          new THREE.Mesh(
+            new THREE.LatheGeometry(
+              PLATE.map(([x, y]) => new THREE.Vector2(x * R, y)),
+              96,
+            ),
+            goldMaterial(),
+          ),
+        );
+      flute(plate.geometry, R);
+      plate.position.y = -0.9;
+    }
+    this.radius = gold && onStick ? wide + 2.9 : (wide + (onStick ? 1.3 : 0.5)) * (gold ? 1.2 : 1);
     this.tall = size[1];
-    this.spin = !this.cut && !food.skewer && !body.look.opens;
+    this.spin = !this.cut && !onStick && !body.look.opens;
     this.time = 0;
+    if (gold) this.addShine(keep);
+  }
+  // 把這局黏到的調味料原樣搬過來
+  sprinkle(list, at, index, m, keep) {
+    const K = this.view.season.kind,
+      mesh = keep(
+        new THREE.InstancedMesh(
+          K.geo(),
+          new THREE.MeshStandardMaterial({
+            roughness: 0.4,
+            emissive: '#ffffff',
+            emissiveIntensity: 0.06,
+            side: K.both ? THREE.DoubleSide : THREE.FrontSide,
+          }),
+          max(1, list.length),
+        ),
+        m,
+      ),
+      o = new THREE.Object3D();
+    mesh.frustumCulled = false;
+    mesh.count = list.length;
+    list.forEach((g, i) => {
+      sitOn(o, at, index, g);
+      o.scale.setScalar(g.size);
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      mesh.setColorAt(i, g.tint);
+    });
+  }
+  // 第一名：盤子後面慢慢轉的光芒，加上一閃一閃的星光
+  addShine(keep) {
+    const R = this.radius,
+      time = (this.shine = { value: 0 }),
+      add = {
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { t: time, px: (this.dot = { value: 1 }) },
+      };
+    this.rays = keep(
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(R * 6, R * 6),
+        new THREE.ShaderMaterial({
+          ...add,
+          transparent: false,
+          depthTest: false,
+          vertexShader:
+            'varying vec2 p; void main(){ p=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+          fragmentShader: `varying vec2 p; uniform float t; void main(){ float r=length(p),a=atan(p.y,p.x),k=.5+.5*sin(a*9.+t*.5),j=.5+.5*sin(a*14.-t*.35); float f=(smoothstep(.35,1.,k)*.6+smoothstep(.5,1.,j)*.35)*smoothstep(1.,.25,r)+.55*exp(-r*r*9.); gl_FragColor=vec4(vec3(1.,.66,.2)*f*.5*min(1.,t*1.6),1.); }`,
+        }),
+      ),
+      this.scene,
+    );
+    this.rays.renderOrder = -1;
+    this.rays.frustumCulled = false;
+    const n = Math.round(70 * CONFIG.result.sparkles),
+      pos = [],
+      seed = [];
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, 6.3),
+        rim = i % 2;
+      pos.push(
+        cos(a) * R * (rim ? rand(0.82, 0.98) : rand(0.5, 1.35)),
+        rim ? rand(0.2, 0.5) : rand(0.3, 1.5 + this.tall),
+        sin(a) * R * (rim ? rand(0.82, 0.98) : rand(0.5, 1.2)),
+      );
+      seed.push(rand(0, 1), rim, rand(0.5, 1.4));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 3));
+    const stars = keep(
+      new THREE.Points(
+        geo,
+        new THREE.ShaderMaterial({
+          ...add,
+          vertexShader:
+            'attribute vec3 seed; uniform float t,px; varying float a; void main(){ float k=fract(t*(.35+seed.x*.3)+seed.x*7.); a=pow(sin(k*3.1416),3.)*min(1.,t*2.); vec3 q=position; q.y+=(1.-seed.y)*k*2.2; gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.); gl_PointSize=px*seed.z*(.35+.65*a); }',
+          fragmentShader:
+            'varying float a; void main(){ vec2 p=abs(gl_PointCoord*2.-1.); float s=max(0.,1.-length(p))*(.035/(p.x*p.y+.035)); s=s*s*1.3+exp(-dot(p,p)*26.); gl_FragColor=vec4(vec3(1.,.86,.5)*s*a+vec3(s*s*a*.5),1.); }',
+        }),
+      ),
+      this.table,
+    );
+    stars.frustumCulled = false;
   }
   // box：示範要畫在畫面的哪一塊（像素）
   render(r, dt, show, box) {
@@ -7251,6 +7322,10 @@ class Showcase {
       a = 0.62;
     this.table.rotation.y = this.spin ? t * 1.25 - 0.5 : (this.cut ? 0.28 : 0.45) * sin(t * 1.4);
     this.table.scale.setScalar(0.6 + 0.4 * e);
+    if (this.shine) {
+      this.shine.value = t;
+      this.dot.value = min(W, H) * 0.13 * r.getPixelRatio();
+    }
     const C = this.cam;
     C.aspect = W / H;
     C.near = D * 0.3;
@@ -7259,6 +7334,10 @@ class Showcase {
     C.position.set(0, sin(a) * D + this.tall * 0.42, cos(a) * D);
     C.lookAt(0, this.tall * 0.42, 0);
     C.updateMatrixWorld();
+    if (this.shine) {
+      this.rays.position.set(0, this.tall * 0.3, 0);
+      this.rays.quaternion.copy(C.quaternion);
+    }
     r.setViewport(box.x, this.view.h - box.y - H, W, H);
     r.setScissor(box.x, this.view.h - box.y - H, W, H);
     r.setScissorTest(true);
@@ -7267,6 +7346,84 @@ class Showcase {
     r.setScissorTest(false);
   }
 }
+const PLATE = [
+  [0, -0.1],
+  [0.72, -0.1],
+  [0.8, -0.02],
+  [1, 0.28],
+  [1.02, 0.24],
+  [0.82, -0.3],
+  [0, -0.3],
+]; // 盤子的剖面：[半徑的比例, 高度]
+// 擺盤時哪一面朝上（食材自己的方向）：有調味料就選調味料多的那一面，沒有就照現在的樣子：扁的分正反面，骰子牛取最接近的一面，圓柱的保留滾到的角度
+function upside(body, stuck) {
+  const m = body.whole.m,
+    kind = body.look.kind,
+    { rest: p, index: I } = body,
+    u = stuck.length ? [0, 0, 0] : [m[3], m[4], m[5]];
+  for (const { tri } of stuck) {
+    const [a, b, c] = [0, 1, 2].map((k) => I[tri * 3 + k] * 3),
+      e = [0, 1, 2].map((d) => p[b + d] - p[a + d]),
+      f = [0, 1, 2].map((d) => p[c + d] - p[a + d]),
+      n = [0, 1, 2].map((d) => e[(d + 1) % 3] * f[(d + 2) % 3] - e[(d + 2) % 3] * f[(d + 1) % 3]),
+      l = Math.hypot(...n) || 1;
+    for (let d = 0; d < 3; d++) u[d] += n[d] / l;
+  }
+  if (body.skewer || kind === 'cylinder') {
+    const l = Math.hypot(u[1], u[2]) || 1;
+    return [0, u[1] / l, u[2] / l];
+  }
+  if (kind === 'cube') {
+    const k = [0, 1, 2].reduce((a, b) => (abs(u[b]) > abs(u[a]) ? b : a));
+    return [0, 1, 2].map((i) => (i === k ? sign(u[k]) : 0));
+  }
+  return [0, body.food.canFlip === false || u[1] >= 0 ? 1 : -1, 0];
+}
+// 把所有的點轉到 up 朝上，回傳轉完之後的左右方向在食材上是哪個方向（切開時要用）
+function stand(P, up) {
+  const x = abs(up[0]) > 0.5 ? [0, 0, 1] : [1, 0, 0],
+    z = [x[1] * up[2] - x[2] * up[1], x[2] * up[0] - x[0] * up[2], x[0] * up[1] - x[1] * up[0]];
+  for (let i = 0; i < P.length; i += 3) {
+    const p = [P[i], P[i + 1], P[i + 2]],
+      dot = (a) => a[0] * p[0] + a[1] * p[1] + a[2] * p[2];
+    P[i] = dot(x);
+    P[i + 1] = dot(up);
+    P[i + 2] = dot(z);
+  }
+  return x;
+}
+// 黃金：直接算出拉絲金屬的反光，轉動時光帶會跟著跑，不需要環境貼圖，手機也很省
+function goldMaterial() {
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexShader:
+      'varying vec3 n,v,o; void main(){ o=position; n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.); v=-q.xyz; gl_Position=projectionMatrix*q; }',
+    fragmentShader: `varying vec3 n,v,o; void main(){
+      vec3 N=normalize(n),V=normalize(v); if(!gl_FrontFacing) N=-N; if(dot(N,V)<0.) N=-N; float r=length(o.xz),a=atan(o.z,o.x);
+      vec3 T=normalize(cross(N,normalize(dFdx(v)*dFdy(r)-dFdy(v)*dFdx(r)+1e-5))); // 沿著同心圓的紋路方向
+      float groove=sin(r*26.)*.035; N=normalize(N+groove*normalize(cross(T,N)+1e-5));
+      vec3 L=normalize(vec3(-.45,.75,.5)),M=normalize(vec3(.7,.35,-.35)); vec3 R=reflect(-V,N);
+      float w=pow(abs(cos(a*2.+R.x*3.)),5.)*.5+pow(abs(cos(a*3.-1.+R.y*2.)),14.)*.35; // 放射狀的光帶
+      float s=pow(max(dot(R,L),0.),22.)*1.1+pow(max(dot(R,M),0.),40.)*.7,sky=smoothstep(-.4,.9,R.y);
+      vec3 c=mix(vec3(.19,.075,.008),vec3(.86,.47,.07),sky*.75+.12); c+=vec3(.75,.46,.12)*w*.62+vec3(1.,.86,.5)*s; c*=.93+.07*sin(r*26.);
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`,
+  });
+}
+// 盤緣的波浪紋，轉動時反光才會跳動
+function flute(geo, R) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i),
+      r = Math.hypot(x, z),
+      k = smooth(0.74, 1, r / R),
+      w = cos(Math.atan2(z, x) * 24);
+    p.setXYZ(i, x * (1 + 0.018 * k * w), p.getY(i) + 0.07 * k * w, z * (1 + 0.018 * k * w));
+  }
+  geo.computeVertexNormals();
+}
 
 /* ══════════════════════════════════════════════════════════════
    第 10 區：多人連線（PeerJS，主機權威）
@@ -7274,7 +7431,7 @@ class Showcase {
      1. 把自己的操作傳給主機   2. 把主機傳來的狀態畫出來
    檔案裡的順序：打包狀態 → MirrorHost（客人畫面用的「鏡子」）→ net（房間與訊息）
    ══════════════════════════════════════════════════════════════ */
-const NET_VERSION = 3; // 訊息格式的版本。兩邊不同就不能一起玩
+const NET_VERSION = 4; // 訊息格式的版本。兩邊不同就不能一起玩
 
 // ---- 把一局的狀態壓成很小的一包數字，每秒傳約 18 次
 class Packer {
@@ -7992,14 +8149,8 @@ const net = {
     this.log = [];
     this.due = this.count = 0;
     this.announce();
-    const { food, order, customer } = game;
-    this.send({
-      t: 'start',
-      food: food.id,
-      order: food.orders.indexOf(order),
-      customer: customer.id,
-      members: this.members,
-    });
+    const { food, order } = game;
+    this.send({ t: 'start', food: food.id, order: food.orders.indexOf(order), members: this.members });
   },
   record(p, e) {
     if (this.role === 'host') this.log.push([+game.host.time.toFixed(3), p.id, e]);
@@ -8256,122 +8407,7 @@ const stats = {
 };
 
 /* ══════════════════════════════════════════════════════════════
-   第 11 區：顧客，用 SVG 畫臉，表情跟著星數變
-   ══════════════════════════════════════════════════════════════ */
-// 顧客的臉：圓圓的大頭、純色塊、小小的五官，不畫輪廓線。
-// back 畫在頭後面（耳朵、鬃毛），face 是頭，eye 眼睛 [左 x, 右 x, y]，nose 鼻子 [y, 寬, 高]，mouth 嘴巴的 y
-const HEAD = 'M60 28C92 28 108 46 108 72 108 98 90 110 60 110 30 110 12 98 12 72 12 46 28 28 60 28Z';
-const twin = (f) => f(1) + `<g transform="matrix(-1 0 0 1 120 0)">${f(0)}</g>`; // 左右對稱：畫左邊，右邊鏡射
-const ANIMALS = {
-  lion: {
-    bg: '#ffe9b8',
-    eye: [43, 77, 70],
-    nose: [77, 4.6, 3.2],
-    mouth: 81,
-    back:
-      `<g fill="#e8853a">${Array.from({ length: 12 }, (_, i) => `<circle cx="${(60 + 39 * Math.sin((i * PI) / 6)).toFixed(1)}" cy="${(64 - 37 * cos((i * PI) / 6)).toFixed(1)}" r="14.5"/>`).join('')}<circle cx="60" cy="64" r="40"/></g>` +
-      twin(() => '<circle cx="35" cy="42" r="9" fill="#ffc861"/><circle cx="35.5" cy="42.5" r="4.4" fill="#f0a04b"/>'),
-    face: '<path d="M60 36C84 36 95 50 95 68 95 87 82 97 60 97 38 97 25 87 25 68 25 50 36 36 60 36Z" fill="#ffc861"/>',
-  },
-  otter: {
-    bg: '#c5e8f2',
-    eye: [40, 80, 62],
-    nose: [75, 7, 4.8],
-    mouth: 81,
-    back: twin(() => '<circle cx="20" cy="46" r="9" fill="#8a624a"/>'),
-    face:
-      `<path d="${HEAD}" fill="#a0755a"/><path d="M60 70C70 65 99 68 99 85 99 101 80 110 60 110 40 110 21 101 21 85 21 68 50 65 60 70Z" fill="#fff0dc"/>` +
-      twin(() => '<path d="M20 86 8 84M22 93 11 95" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
-  },
-  quokka: {
-    bg: '#d6ecbf',
-    eye: [40, 80, 68],
-    nose: [76, 6, 4.4],
-    mouth: 82,
-    smile: true,
-    back: twin(
-      () =>
-        '<ellipse cx="27" cy="33" rx="13" ry="15.5" transform="rotate(-28 27 33)" fill="#a98763"/><ellipse cx="28" cy="35" rx="7" ry="9.5" transform="rotate(-28 28 35)" fill="#f5c3b2"/>',
-    ),
-    face: `<path d="${HEAD}" fill="#bd9a74"/><ellipse cx="60" cy="87" rx="31" ry="19" fill="#fbe8cd"/><path d="M60 30C58 20 64 11 76 10 78 21 71 29 60 30Z" fill="#6fb04a"/>`,
-  },
-  crow: {
-    bg: '#ffd3d0',
-    eye: [40, 80, 64],
-    beak: true,
-    white: true,
-    back: '<path d="M60 34C50 28 46 20 48 12 54 13 58 17 60 22 63 14 68 9 75 8 76 18 71 28 60 34Z" fill="#434a6b"/>',
-    face: `<path d="${HEAD}" fill="#434a6b"/>`,
-  },
-  bear: {
-    bg: '#f7dfc4',
-    eye: [40, 80, 68],
-    nose: [77, 6.4, 4.6],
-    mouth: 83,
-    back: twin(() => '<circle cx="26" cy="36" r="15" fill="#b37c55"/><circle cx="27" cy="37" r="7.6" fill="#f0b996"/>'),
-    face: `<path d="${HEAD}" fill="#b37c55"/><ellipse cx="60" cy="84" rx="20" ry="15" fill="#fbe3c6"/>`,
-  },
-  fox: {
-    bg: '#cfe6dc',
-    eye: [40, 80, 64],
-    nose: [80, 5.4, 4],
-    mouth: 85,
-    back: twin(
-      () =>
-        '<path d="M20 52 22 18 50 34Z" fill="#f28a45" stroke="#f28a45" stroke-width="10" stroke-linejoin="round"/><path d="M26 42 27 25 41 33Z" fill="#7a4334" stroke="#7a4334" stroke-width="5" stroke-linejoin="round"/>',
-    ),
-    face: `<path d="${HEAD}" fill="#f28a45"/><path d="M12 78C30 71 52 74 60 86 68 74 90 71 108 78 106 100 89 110 60 110 31 110 14 100 12 78Z" fill="#fff6ea"/>`,
-  },
-};
-
-// mood：'wait' 等待、0 嫌棄、1 勉強、2 滿意、3 驚喜
-function drawCustomer(id, mood) {
-  const a = ANIMALS[id] ?? ANIMALS.crow,
-    [ex, fx, y] = a.eye,
-    ink = '#40291f',
-    pen = (c = ink, w = 3.2) =>
-      `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`,
-    line = a.white ? '#fff' : ink;
-  const dot = (x) =>
-    (a.white
-      ? `<circle cx="${x}" cy="${y}" r="6.4" fill="#fff"/><circle cx="${x}" cy="${y}" r="4" fill="${ink}"/>`
-      : `<circle cx="${x}" cy="${y}" r="5.4" fill="${ink}"/>`) +
-    `<circle cx="${x + 1.5}" cy="${y - 1.6}" r="1.8" fill="#fff"/>`;
-  const eye = (x, s) =>
-    ({
-      0: `<path d="M${x - 4.5 * s} ${y - 5}L${x + 4 * s} ${y} ${x - 4.5 * s} ${y + 5}" ${pen(line)}/>`, // ＞＜
-      1: `<path d="M${x - 5.5} ${y}h11" ${pen(line)}/>`,
-      2: `<path d="M${x - 6} ${y + 2.5}q6-8 12 0" ${pen(line)}/>`,
-      3: `<circle cx="${x}" cy="${y}" r="${a.white ? 9 : 7.6}" fill="${a.white ? '#fff' : ink}"/>${a.white ? `<circle cx="${x}" cy="${y}" r="6.6" fill="${ink}"/>` : ''}<circle cx="${x + 2.2}" cy="${y - 2.4}" r="2.6" fill="#fff"/><circle cx="${x - 2.4}" cy="${y + 2.6}" r="1.4" fill="#fff"/>`,
-    })[mood] ?? dot(x);
-  const m = a.mouth,
-    mouth = a.beak
-      ? (mood >= 2 ? `<path d="M50 77Q60 ${mood === 3 ? 104 : 95} 70 77Z" fill="#e0584f"/>` : '') +
-        `<path d="M46 76Q53 67 60 67T74 76Q${mood === 0 ? '68 80 60 80T46 76' : '67 86 60 86T46 76'}Z" fill="#ffb938"/>`
-      : `<ellipse cx="60" cy="${a.nose[0]}" rx="${a.nose[1]}" ry="${a.nose[2]}" fill="${ink}"/>` +
-        ({
-          0: `<path d="M54 ${m + 7}q6-6 12 0" ${pen(ink, 2.6)}/>`,
-          1: `<path d="M55.5 ${m + 5}h9" ${pen(ink, 2.6)}/>`,
-          2: `<path d="M52 ${m + 2}q8 8 16 0" ${pen(ink, 2.6)}/>`,
-          3: `<path d="M51 ${m + 2}q9 3.5 18 0c1.5 6-2.5 12.5-9 12.5s-10.5-6.5-9-12.5Z" fill="#9c3a38" stroke="#9c3a38" stroke-width="2" stroke-linejoin="round"/><ellipse cx="60" cy="${m + 11}" rx="5" ry="3" fill="#ff8f83"/>`,
-        }[mood] ??
-          (a.smile
-            ? `<path d="M52 ${m + 2}q8 9 16 0" ${pen(ink, 2.6)}/>`
-            : `<path d="M53 ${m + 2}q3.5 4.5 7 0 3.5 4.5 7 0" ${pen(ink, 2.6)}/>`));
-  const cheek = `<g fill="#ff8f83" opacity="${mood >= 2 ? 0.75 : 0.45}"><ellipse cx="${ex - 9}" cy="${y + 12}" rx="6.5" ry="4.2"/><ellipse cx="${fx + 9}" cy="${y + 12}" rx="6.5" ry="4.2"/></g>`;
-  const heart = (x, t, s) =>
-    `<path transform="translate(${x} ${t}) scale(${s})" d="M0 4C-7-1-5-7-2-7-1-7 0-6 0-5 0-6 1-7 2-7 5-7 7-1 0 4Z" fill="#ff6f6a"/>`;
-  const extra =
-    mood === 3
-      ? heart(106, 20, 1.5) + heart(14, 17, 1.1)
-      : mood === 0 || mood === 1
-        ? '<path d="M97 40q7 9 0 13-7-4 0-13Z" fill="#6cc3ea"/>'
-        : ''; // 開心冒愛心，不滿意冒汗
-  return `<svg viewBox="0 0 120 120" aria-hidden="true" style="background:${a.bg}">${a.back}${a.face}${cheek}${mouth}${eye(ex, 1)}${eye(fx, -1)}${extra}</svg>`;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   第 12 區：操控，搖桿、鍵盤、滑動
+   第 11 區：操控，搖桿、鍵盤、滑動
    ══════════════════════════════════════════════════════════════ */
 const $ = (id) => document.getElementById(id);
 const pick = (list) => list[(Math.random() * list.length) | 0];
@@ -8539,7 +8575,7 @@ const controls = {
 };
 
 /* ══════════════════════════════════════════════════════════════
-   第 13 區：名字標籤，浮在肉上方，用細線連到肉，太擠時互相推開
+   第 12 區：名字標籤，浮在肉上方，用細線連到肉，太擠時互相推開
    ══════════════════════════════════════════════════════════════ */
 const labels = {
   list: [],
@@ -8652,7 +8688,6 @@ const game = {
   lab: null,
   food: null,
   order: null,
-  customer: null,
   timeLeft: 0,
   ready: 0,
   last: 0,
@@ -8676,7 +8711,7 @@ const game = {
     if (s === 'ready' || s === 'play') stats.played();
   },
 
-  // 開新的一局：隨機抽食材、訂單、顧客。lab 是本機測試模式的設定，null = 單人
+  // 開新的一局：隨機抽食材和訂單。lab 是本機測試模式的設定，null = 單人
   start(foodId, orderName, lab = this.lab, toMenu = false) {
     if (net.role === 'host') {
       lab = null;
@@ -8695,10 +8730,6 @@ const game = {
             : others,
       );
     this.order = this.food.orders.find((o) => o.name === orderName) ?? pick(this.food.orders);
-    // 結算時是哪一隻動物來吃：看 CONFIG.customers 的 eats，盡量不要連續兩局同一隻
-    const eaters = CONFIG.customers.filter((c) => c.eats === 'all' || c.eats.includes(this.food.id)),
-      fresh = eaters.filter((c) => c !== this.customer);
-    this.customer = pick(fresh.length ? fresh : eaters.length ? eaters : CONFIG.customers);
     // 主機模擬：單人時只有自己一塊肉，測試模式再加上 bot，用的是同一套物理
     const look = CONFIG.players.list,
       specs = net.role ? net.specs : [{ ...look[0], bot: null }];
@@ -8775,13 +8806,11 @@ const game = {
     return specs.map((s) => ({ ...s, food: this.food, order: this.order }));
   }, // 同一局每個人的食材和訂單都一樣，才公平
   // 客人：照主機給的食材和訂單開局。這裡建立的是只負責顯示的 MirrorHost
-  startMirror({ food, order, customer }) {
-    if (!CONFIG.foods.some((f) => f.id === food && f.orders[order]) || !CONFIG.customers.some((c) => c.id === customer))
-      throw new Error('看不懂的訂單');
+  startMirror({ food, order }) {
+    if (!CONFIG.foods.some((f) => f.id === food && f.orders[order])) throw new Error('看不懂的訂單');
     this.lab = null;
     this.food = CONFIG.foods.find((f) => f.id === food);
     this.order = this.food.orders[order];
-    this.customer = CONFIG.customers.find((c) => c.id === customer);
     this.host = new MirrorHost(this.sameOrder(net.specs), net.slot);
     this.beginRound(net.slot);
     this.afterReady();
@@ -9158,7 +9187,7 @@ const game = {
   // 結算。results 是主機傳來的成績（客人才有）
   finish(results) {
     if (this.state !== 'play' && !(results && this.state === 'ready')) return; // 結算這一刻的熟度，之後就不再改變（規則寫在 HostSim.settle）
-    const { food, order, customer } = this,
+    const { food, order } = this,
       players = this.host.players,
       all = results
         ? players.map((p) => results.find((k) => k.id === p.id).r)
@@ -9170,8 +9199,6 @@ const game = {
     if (!results) net.endRound(all);
     this.setState('result');
     playSound({ type: 'end' });
-    $('bigface').innerHTML = drawCustomer(customer.id, r.stars);
-    $('react').textContent = tr(customer.reacts[r.stars]);
     $('stars').innerHTML = [0, 1, 2]
       .map(
         (i) =>
@@ -9180,7 +9207,8 @@ const game = {
       .join('');
     $('stars').setAttribute('aria-label', tr('{0} 顆星', r.stars));
     for (let i = 0; i < r.stars; i++) setTimeout(() => playSound({ type: 'star', i }), 300 + i * 300);
-    $('sum').textContent = tr('{0}要的是：{1}，{2}', tr(customer.name), tr(food.name), tr(order.name)); // 揭曉真正的熟度
+    $('sum').textContent = tr('{0}，{1}', tr(food.name), tr(order.name));
+    $('more').open = false;
     $('tip').textContent = tr('訣竅：{0}', tr(order.how));
     $('tip').hidden = r.stars > 2 || !order.how;
     // 每一項：白線是實際值，綠色區段是目標
@@ -9224,6 +9252,27 @@ const game = {
     $('rows').innerHTML = rows.join('');
     $('penalty').hidden = !r.penalty && !r.failed;
     $('penalty').textContent = r.failed ? tr('{0}，0 分', tr(r.failed)) : tr('燒焦扣 {0} 分', Math.round(r.penalty));
+    // 一句評語，再加上最需要改進的一項
+    const worst = [
+      ...r.faces.map((f, i) => [
+        f.score,
+        r.faces.length > 2 ? tr('第 {0} 面', i + 1) : tr(f.name),
+        tr(f.burnt > 0 ? '燒焦' : faceNote(f)),
+      ]),
+      ...r.cores.map((c) => [
+        c.score,
+        tr(c.name),
+        tr(food.stages ? this.stageName(c.value) : near(c.value - c.target, ['不夠熟', '剛剛好', '太熟了'], c.perfect)),
+      ]),
+    ].sort((a, b) => a[0] - b[0])[0];
+    $('verdict').textContent = tr(CONFIG.result.words[r.stars]);
+    $('react').textContent = r.failed
+      ? tr(r.failed)
+      : worst?.[0] < 0.9
+        ? tr('{0}：{1}', worst[1], worst[2])
+        : r.stars > 2
+          ? tr('熟度剛剛好')
+          : '';
     // 名次：先比分數，同分就比誰更接近目標
     const crowd = this.host.players.length > 1,
       better = (a, b) => b.r.total - a.r.total || a.r.miss - b.r.miss,
@@ -9231,20 +9280,34 @@ const game = {
     list.forEach((k, i) => (k.rank = i && better(list[i - 1], k) === 0 ? list[i - 1].rank : i + 1));
     this.ranks = list;
     $('rank').hidden = $('board').hidden = !crowd;
+    $('tie').hidden = true;
     $('points').textContent = r.total;
     if (crowd) {
       const mine = list.find((k) => k.p === this.me),
         tied = list.some((k, i) => i && list[i - 1].r.total === k.r.total);
-      $('rank').innerHTML = `${tr('第 {0} 名', mine.rank)}${mine.rank === 1 ? `<small>${tr('獲勝！')}</small>` : ''}`;
+      $('rank').textContent = tr('第 {0} 名', mine.rank);
       const safe = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); // 名字是別人打的，不能當成程式碼
-      $('board').innerHTML =
-        list
-          .map(
-            ({ p, r, rank }) =>
-              `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(showName(p.name, !!net.role && !p.cpu))}</span><i aria-label="${tr('{0} 顆星', r.stars)}">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${tr('{0} 分', r.total)}</em></li>`,
-          )
-          .join('') + (tied ? `<li class="note">${tr('同分時，越接近目標熟度的排前面')}</li>` : '');
+      $('board').innerHTML = list
+        .map(
+          ({ p, r, rank }) =>
+            `<li class="${p === this.me ? 'me' : ''}"><strong class="r${rank}">${rank}</strong><b style="background:${p.color}">${p.symbol}</b><span>${safe(showName(p.name, !!net.role && !p.cpu))}</span><i aria-label="${tr('{0} 顆星', r.stars)}">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></i><em>${tr('{0} 分', r.total)}</em></li>`,
+        )
+        .join('');
+      $('tie').hidden = !tied;
     }
+    // 自己烤出來的那一塊放上盤子。第一名是黃金盤子
+    const R = CONFIG.result,
+      first = crowd
+        ? R.goldForFirst && list.find((k) => k.p === this.me).rank === 1 && r.total > 0
+        : r.stars >= R.goldWhenSolo;
+    this.view.showcase.set(
+      food,
+      order,
+      this.view.pieces.find((q) => q.player === this.me),
+      first,
+    );
+    document.body.dataset.first = first;
+    if (first) setTimeout(() => this.state === 'result' && playSound({ type: 'win' }), 350 + r.stars * 300);
     this.showButtons();
     this.updateHud();
     this.result = r;
@@ -9257,6 +9320,18 @@ const game = {
     return v > this.food.burnLimit ? '燒焦' : this.food.stages.filter((s) => v >= s[1]).pop()[0];
   },
 
+  // 盤子要畫在畫面的哪一塊：開局說明用版面留好的位置，結算時用成績單以外的空間
+  stageBox() {
+    if (this.state === 'ready') {
+      const b = $('briefStage').getBoundingClientRect();
+      return { x: b.left, y: b.top, w: b.width, h: b.height };
+    }
+    if (this.state !== 'result') return null;
+    const b = $('result').getBoundingClientRect(),
+      { w, h } = this.view;
+    return w > h ? { x: 0, y: 0, w: b.left, h } : { x: 0, y: 0, w, h: max(1, b.top) };
+  },
+
   loop(t) {
     requestAnimationFrame((n) => this.loop(n));
     const dt = min(0.05, (t - this.last) / 1000 || 0.016);
@@ -9265,9 +9340,8 @@ const game = {
     this.fitScreen();
     this.step(dt);
     const playing = this.state === 'play' || this.state === 'ready';
-    const b = this.state === 'ready' ? $('briefStage').getBoundingClientRect() : null;
     this.view.frame(dt, {
-      brief: b && { x: b.left, y: b.top, w: b.width, h: b.height },
+      brief: this.stageBox(),
       menu: this.state === 'menu',
       intro:
         this.state === 'menu'
