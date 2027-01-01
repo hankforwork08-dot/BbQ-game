@@ -15,6 +15,19 @@
    ╚══════════════════════════════════════════════════════════════╝ */
 const CONFIG = {
   // ── 回合 ──────────────────────────────────────────────
+  // ═══ 灑調味料：結束前，烤網中間出現圓圈，最後一秒灑下調味料。純粹好玩，不影響分數 ═══
+  topping: {
+    enabled: true, // false = 不灑調味料
+    circleSeconds: 3, // 圓圈出現幾秒後開始灑。調大：大家有更多時間擠過來
+    fallSeconds: 1, // 灑幾秒。圓圈加上灑的時間，就是倒數的最後 4 秒，這段時間已經關火、熟度不再改變
+    showSeconds: 1.8, // 時間到之後，再看幾秒灑好的樣子才出現成績。0 = 直接看成績
+    radius: 7, // 圓圈的半徑（公分）。調小：更擠、更難搶到中間
+    color: '#ffe08a', // 圓圈的顏色
+    amount: 1, // 全部調味料的量，1 = 一般，2 = 兩倍。手機會卡就調小
+    amounts: { 鹽: 560, 白芝麻: 340, 蔥: 150, 彩色巧克力米: 240 }, // 每種各灑幾顆。越靠近圓心灑得越多
+    botsJoin: true, // 電腦玩家也會一起往中間擠。false = 它們維持原本的行為
+  },
+
   round: {
     seconds: 55, // 一局烤幾秒（加上開局說明 5 秒，總共一分鐘）。調大：時間充裕、比較簡單；調小：更緊張
     readySeconds: 5, // 每局開始前，說明「要烤成什麼、怎麼烤」的秒數，這段時間不會加熱。0 = 不說明，直接開始
@@ -238,29 +251,43 @@ const CONFIG = {
   },
 
   // ── 動物顧客 ─────────────────────────────────────────────
-  // 誰會點什麼，寫在下面每種食材的 says 裡：獅子、棕熊、狐狸吃肉，海獺吃海鮮，矮袋鼠吃櫛瓜，烏鴉什麼都吃。
+  // 結算時出來打分數的動物。eats = 吃哪些食材（填食材的 id），'all' = 什麼都吃。
   // reacts = 結算時說的話，依序是 0 星、1 星、2 星、3 星。改字就好，id 不要改（畫臉要用）
   customers: [
-    { id: 'lion', name: '獅子', reacts: ['吼！我寧願去啃樹皮！', '哼，勉強塞牙縫。', '不錯，本王很滿意。', '吼吼吼！封你當御廚！'] },
+    {
+      id: 'lion',
+      name: '獅子',
+      eats: ['filet', 'cube', 'wing', 'matsusaka', 'sausage'],
+      reacts: ['吼！我寧願去啃樹皮！', '哼，勉強塞牙縫。', '不錯，本王很滿意。', '吼吼吼！封你當御廚！'],
+    },
     {
       id: 'otter',
       name: '海獺',
+      eats: ['clam', 'prawn', 'tempura'],
       reacts: ['我要拿石頭敲你的攤子！', '我先拿去海裡洗一洗……', '好吃！我抱著它漂一下。', '好吃到在海上轉三圈！'],
     },
     {
       id: 'quokka',
       name: '矮袋鼠',
+      eats: ['zucchini'],
       reacts: ['我第一次笑不出來……', '我還在笑，但有點勉強。', '嘿嘿，好吃，來自拍一張！', '今天是我笑得最開心的一天！'],
     },
     {
       id: 'crow',
       name: '烏鴉',
+      eats: 'all',
       reacts: ['我什麼都吃，但這個不行。', '嘎，我撿過更好吃的。', '嘎嘎！這個我要藏起來。', '嘎！我最亮的鈕扣送你！'],
     },
-    { id: 'bear', name: '棕熊', reacts: ['我還是回去冬眠好了。', '是肚子太餓才吃的喔。', '好吃，抱一個！', '太好吃了，我不冬眠了！'] },
+    {
+      id: 'bear',
+      name: '棕熊',
+      eats: ['wing', 'sausage', 'marshmallow'],
+      reacts: ['我還是回去冬眠好了。', '是肚子太餓才吃的喔。', '好吃，抱一個！', '太好吃了，我不冬眠了！'],
+    },
     {
       id: 'fox',
       name: '狐狸',
+      eats: ['wing', 'matsusaka', 'tempura'],
       reacts: ['這種騙術，連我都不敢用。', '老實說，差了一點點。', '不賴嘛，尾巴都搖了。', '好吃到我說不出謊話！'],
     },
   ],
@@ -272,6 +299,7 @@ const CONFIG = {
       name: '菲力牛排', // 顯示名稱
       look: 'filet', // 使用哪一個外型（對應第 2 區 LOOKS 的名字）
 
+      topping: '鹽', // 結束前灑什麼：鹽、白芝麻、蔥、彩色巧克力米
       action: '翻面', // 按鈕上的字，不寫就是「翻面」
       faces: 2, // 可受熱面數：1 = 只有底面，2 = 正反兩面，3 以上 = 多面（圓柱滾動、骰子六面）
       faceNames: ['正面', '背面'], // 每一面的名稱，結算時會顯示
@@ -298,38 +326,25 @@ const CONFIG = {
       // 顧客訂單：每局隨機抽一張。core = 內芯目標熟度（0 全生，1 全熟）；
       // atLeast: true = 達到目標就算滿分，更熟也沒關係（用在「全熟」這類訂單）；
       // surface = 每一面的目標上色值，不寫就全部用 goldenValue；
-      // hint = 遊玩時左上角的小提示，最多 8 個字；
-      // says = 哪些動物會點這道，以及牠怎麼說（寫好幾句就隨機挑一句，建議 18 個字以內）。沒寫到的動物就不會點，動物代號看上面的 customers；
+      // goal = 開局示範下面那句「要烤成什麼樣子」，建議 14 個字以內；
       // how = 結算時的訣竅，沒拿到 3 星才會出現。如果你改了上色速率或內部加熱速率，這裡的秒數也要跟著改
       orders: [
         {
           name: '三分熟',
           core: 0.36,
-          hint: '心裡還紅通通',
-          says: {
-            lion: ['外面焦香，裡面要像剛追到的！', '切開還會臉紅的那種！'],
-            crow: ['外皮金黃，心要像晚霞一樣紅。'],
-          },
+          goal: '兩面金黃，裡面紅紅的',
           how: '中間大火，每面約 6 秒，再躲到最外圈。',
         },
         {
           name: '五分熟',
           core: 0.52,
-          hint: '中間粉粉嫩嫩',
-          says: {
-            lion: ['別太野，也別太乖，中間粉粉的！', '切開要像我鼻子一樣粉嫩！'],
-            crow: ['一半熱情，一半冷靜，中間粉粉的。'],
-          },
+          goal: '兩面金黃，裡面粉紅色',
           how: '中間大火每面約 6 秒，再到中圈每面約 7 秒。',
         },
         {
           name: '七分熟',
           core: 0.68,
-          hint: '只剩一絲粉紅',
-          says: {
-            lion: ['我今天走斯文路線，只留一絲粉紅。', '快熟透了，但還有一點點害羞。'],
-            crow: ['粉紅只准剩一條線，像夕陽快沉下去。'],
-          },
+          goal: '兩面金黃，裡面剩一點粉紅',
           how: '中間大火每面約 6 秒，再到中圈每面約 14 秒。',
         },
       ],
@@ -343,6 +358,7 @@ const CONFIG = {
       id: 'cube',
       name: '骰子牛',
       look: 'cube',
+      topping: '鹽',
       action: '', // 不用按鈕，改用方向鍵、搖桿或滑動來滾（被擠到角落時才會出現「掙脫」）
       faces: 6, // 骰子六面，往哪個方向滾，那一面就會朝下受熱
       browningRate: 0.09, // 六面要輪流烤，所以比牛排快
@@ -365,22 +381,14 @@ const CONFIG = {
         {
           name: '七分熟',
           core: 0.68,
-          hint: '金磚藏一絲粉紅',
-          says: {
-            lion: ['六面都要香，心裡只留一絲粉紅。'],
-            crow: ['我要金磚，裡面偷藏一絲粉紅。'],
-          },
+          goal: '六面金黃，裡面剩一點粉紅',
           how: '中間大火，每面約 3 秒，六面滾一輪，再到中圈慢慢滾。',
         },
         {
           name: '全熟',
           core: 0.88,
           atLeast: true,
-          hint: '裡外都不准紅',
-          says: {
-            lion: ['醫生叫我別吃紅的，裡外都要熟！'],
-            crow: ['金磚要實心的，一點粉紅都不要。'],
-          },
+          goal: '六面金黃，裡面沒有粉紅',
           how: '中間大火，每面約 3 秒，六面滾一輪，再到中圈多滾幾輪。',
         },
       ],
@@ -392,6 +400,7 @@ const CONFIG = {
       id: 'wing',
       name: '帶骨雞翅',
       look: 'wing',
+      topping: '白芝麻',
       faces: 2,
       faceNames: ['正面雞皮', '背面雞皮'],
       browningRate: 0.038,
@@ -418,13 +427,7 @@ const CONFIG = {
           name: '熟透、皮金黃',
           core: 0.86,
           atLeast: true,
-          hint: '皮金黃，骨邊熟透',
-          says: {
-            lion: ['皮要跟我的鬃毛一樣金，骨邊熟透！'],
-            bear: ['皮要像蜂蜜一樣金，骨頭邊也要熟！'],
-            fox: ['皮要金、骨邊要熟，我就不偷雞了。'],
-            crow: ['別問我是不是同類。皮金黃，骨邊熟！'],
-          },
+          goal: '整隻金黃，骨頭邊也熟透',
           how: '中間大火每面約 7 秒，再到中圈每面約 6 秒。',
         },
       ],
@@ -437,6 +440,7 @@ const CONFIG = {
       id: 'matsusaka',
       name: '松阪豬',
       look: 'matsusaka',
+      topping: '白芝麻',
       faces: 2,
       faceNames: ['正面', '背面'],
       browningRate: 0.052, // 薄片，上色很快
@@ -459,12 +463,7 @@ const CONFIG = {
           name: '全熟',
           core: 0.88,
           atLeast: true,
-          hint: '兩面金，熟到底',
-          says: {
-            lion: ['兩面金黃，裡面不准臉紅！'],
-            fox: ['金得像我的尾巴，裡面要熟到底。'],
-            crow: ['兩面亮金色，熟到底，我要叼走！'],
-          },
+          goal: '兩面金黃，裡面全熟',
           how: '中間大火，每面約 6 秒就好，再躲到最外圈。',
         },
       ],
@@ -476,6 +475,8 @@ const CONFIG = {
       id: 'clam',
       name: '蛤蜊',
       look: 'clam',
+      size: 2, // 整顆蛤蜊放大幾倍（長、寬、高一起）。調大：更大顆、更容易擠到別人，超過 2.3 場地會很擠
+      topping: '蔥',
       action: '噴汁', // 打開後按一下，就朝開口的方向噴熱汁。往哪邊走，開口就轉向哪邊
       canFlip: false, // 不翻面
       faces: 1,
@@ -501,7 +502,7 @@ const CONFIG = {
         stage: '全開', // 哪個階段才能噴（名字要和上面的 stages 一樣）
         shots: 1, // 一局可以噴幾次
         turnSpeed: 260, // 開口每秒最多轉幾度。調小：更難瞄準
-        range: 12, // 噴多遠（公分）
+        range: 15, // 噴多遠（公分，從蛤蜊中心算起）
         angle: 34, // 噴出範圍的角度。調大：更容易噴中
         temp: 420, // 熱汁的溫度（°C）
         surfaceSeconds: 1.6, // 被噴中時，表面一口氣上色，等於用熱汁溫度烤幾秒。調大：更容易把別人噴焦
@@ -510,7 +511,7 @@ const CONFIG = {
       moveSpeed: 7,
       jump: 2.2,
       firmness: [0.97, 0.95],
-      mass: 0.75,
+      mass: 1.4,
       stackable: false,
       dripRate: 0,
       shrink: [1, 1, 1],
@@ -518,21 +519,13 @@ const CONFIG = {
         {
           name: '剛好全開',
           core: 0.645,
-          hint: '門全開，肉胖胖',
-          says: {
-            otter: ['門一全開就停！肉要胖得像我的肚子。', '大門全開，肉還胖胖的，就是現在！'],
-            crow: ['等它把門全打開，趁肉還胖就給我。'],
-          },
+          goal: '殼全開，肉還胖胖的',
           how: '最大火約 26 秒會全開，再躲到最外圈停住。',
         },
         {
           name: '全開後肉縮水',
           core: 0.83,
-          hint: '開門後，等肉縮小',
-          says: {
-            otter: ['開門後再等一下，肉要縮得小小 QQ 的！'],
-            crow: ['開了門別急，等肉皺成小老頭。'],
-          },
+          goal: '殼全開，肉縮小一圈',
           how: '最大火約 33 秒，全開後肉會縮水，再躲到最外圈。',
         },
       ],
@@ -546,6 +539,7 @@ const CONFIG = {
       id: 'prawn',
       name: '草蝦',
       look: 'prawn',
+      topping: '鹽',
       faces: 2,
       faceNames: ['右側蝦殼', '左側蝦殼'],
       browningRate: 0.014,
@@ -575,11 +569,7 @@ const CONFIG = {
         {
           name: '均勻熟透',
           core: 0.8,
-          hint: '從頭紅到尾',
-          says: {
-            otter: ['從頭紅到尾，像剛泡完溫泉！'],
-            crow: ['全身紅通通，頭跟尾不准偏心。'],
-          },
+          goal: '頭、身、尾都變紅',
           how: '蝦頭朝中間大火，每面約 22 秒。',
         },
       ],
@@ -592,6 +582,7 @@ const CONFIG = {
       id: 'marshmallow',
       name: '棉花糖',
       look: 'marshmallow',
+      topping: '彩色巧克力米',
       action: '旋轉', // 按住就會一直轉
       faces: 6, // 一圈分成六面
       browningRate: 0.094,
@@ -631,11 +622,7 @@ const CONFIG = {
         {
           name: '均勻金黃',
           core: 0,
-          hint: '一朵金色的雲',
-          says: {
-            bear: ['外面金得像蜂蜜，裡面軟得像我的床！'],
-            crow: ['我要一朵曬成金色的雲，別掉下來。'],
-          },
+          goal: '整顆金黃，還插在竹籤上',
           how: '中間大火，一直轉約 25 秒，再躲到最外圈。',
         },
       ],
@@ -648,6 +635,7 @@ const CONFIG = {
       id: 'zucchini',
       name: '櫛瓜片',
       look: 'zucchini',
+      topping: '鹽',
       faces: 2,
       faceNames: ['正面', '背面'],
       browningStartTemp: 195, // 這種食材自己的上色起始溫度：要夠燙才會金黃
@@ -673,11 +661,7 @@ const CONFIG = {
           name: '熟透、兩面金黃',
           core: 0.84,
           atLeast: true,
-          hint: '兩面金，心軟軟',
-          says: {
-            quokka: ['兩面曬成金黃色，心要軟綿綿！', '外面金金的，中間軟到我笑出來！'],
-            crow: ['兩面帶金斑，中間要軟綿綿。'],
-          },
+          goal: '兩面金黃點點，中間變軟',
           how: '先在中圈每面約 18 秒，再到中間大火每面約 6 秒。',
         },
       ],
@@ -689,6 +673,7 @@ const CONFIG = {
       id: 'tempura',
       name: '甜不辣',
       look: 'tempura',
+      topping: '白芝麻',
       faces: 2,
       faceNames: ['正面', '背面'],
       browningRate: 0.036,
@@ -714,12 +699,7 @@ const CONFIG = {
       orders: [
         {
           name: '兩面金黃',
-          hint: '膨膨的，兩面金',
-          says: {
-            otter: ['膨得像我漂在海上的肚子，兩面金黃！'],
-            fox: ['膨膨的、兩面金，像我剛吹乾的尾巴！'],
-            crow: ['膨到最得意的那一刻，兩面金黃就停。'],
-          },
+          goal: '膨起來，兩面金黃',
           how: '中間大火，每面約 9 秒，再躲到最外圈。',
         },
       ],
@@ -731,6 +711,7 @@ const CONFIG = {
       id: 'sausage',
       name: '香腸',
       look: 'sausage',
+      topping: '白芝麻',
       action: '蓄力', // 沒有翻面。按住蓄力、放開衝撞
       faces: 6, // 一圈分成六面，往側邊推就會滾動
       browningRate: 0.052,
@@ -767,12 +748,7 @@ const CONFIG = {
       orders: [
         {
           name: '每面微微裂開',
-          hint: '皮笑到微微裂開',
-          says: {
-            lion: ['皮要笑到裂一點點，別笑到焦掉！'],
-            bear: ['每一面的皮都要「啪」，裂開一點點！'],
-            crow: ['皮要微微裂開，像在偷笑。'],
-          },
+          goal: '每一面都金黃，皮微微裂開',
           how: '中間大火，每面約 3 秒就滾下一面，滾到每面都裂開。',
         },
       ],
@@ -930,7 +906,6 @@ const ENGLISH = {
   '油脂讓火變大了，換個位置！': 'Grease fire growing. Move!',
 
   // 結算
-  '{0}想吃{1}': '{0} wants {1}',
   '{0}要的是：{1}，{2}': '{0} wanted: {1}, {2}',
   '訣竅：{0}': 'Tip: {0}',
   '{0} 顆星': '{0} stars',
@@ -1025,20 +1000,6 @@ const ENGLISH = {
   '熟透、兩面金黃': 'soft inside, golden outside',
   兩面金黃: 'golden on both sides',
   每面微微裂開: 'skin just split all over',
-  心裡還紅通通: 'Still blushing inside',
-  中間粉粉嫩嫩: 'Pretty in pink',
-  只剩一絲粉紅: 'Just a hint of pink',
-  金磚藏一絲粉紅: 'Gold, a hint of pink',
-  裡外都不准紅: 'No pink anywhere',
-  '皮金黃，骨邊熟透': 'Gold skin, done to bone',
-  '兩面金，熟到底': 'Gold and done',
-  '門全開，肉胖胖': 'Wide open, plump',
-  '開門後，等肉縮小': 'Open, then shrink',
-  從頭紅到尾: 'Red head to tail',
-  一朵金色的雲: 'A golden cloud',
-  '兩面金，心軟軟': 'Gold with a soft heart',
-  '膨膨的，兩面金': 'Puffy and golden',
-  皮笑到微微裂開: 'Skin cracks a smile',
   '中間大火，每面約 6 秒，再躲到最外圈。': 'About 6s a side in the hot center, then hide at the edge.',
   '中間大火每面約 6 秒，再到中圈每面約 7 秒。': 'About 6s a side in the hot center, then 7s a side halfway out.',
   '中間大火每面約 6 秒，再到中圈每面約 14 秒。': 'About 6s a side in the hot center, then 14s a side halfway out.',
@@ -1054,51 +1015,36 @@ const ENGLISH = {
   '中間大火，每面約 9 秒，再躲到最外圈。': 'About 9s a side in the hot center, then hide at the edge.',
   '中間大火，每面約 3 秒就滾下一面，滾到每面都裂開。': 'Hot center, roll every 3s or so until every side splits.',
 
-  // 動物顧客：點餐
+  // 動物顧客
   獅子: 'Lion',
   海獺: 'Otter',
   矮袋鼠: 'Quokka',
   烏鴉: 'Crow',
   棕熊: 'Bear',
   狐狸: 'Fox',
-  '外面焦香，裡面要像剛追到的！': 'Seared outside. Inside, like I just caught it!',
-  '切開還會臉紅的那種！': 'Cut it open and it should still blush!',
-  '外皮金黃，心要像晚霞一樣紅。': 'Golden crust, heart red as a sunset.',
-  '別太野，也別太乖，中間粉粉的！': 'Not too wild, not too tame. Pink in the middle!',
-  '切開要像我鼻子一樣粉嫩！': 'Inside, make it as pink as my nose!',
-  '一半熱情，一半冷靜，中間粉粉的。': 'Half passion, half chill, all pink in the middle.',
-  '我今天走斯文路線，只留一絲粉紅。': "I'm being classy today. Just a whisper of pink.",
-  '快熟透了，但還有一點點害羞。': 'Almost done, but still a tiny bit shy.',
-  '粉紅只准剩一條線，像夕陽快沉下去。': 'One thin line of pink, like the last of the sunset.',
-  '六面都要香，心裡只留一絲粉紅。': 'All six sides toasty, one hint of pink inside.',
-  '我要金磚，裡面偷藏一絲粉紅。': 'Gold bricks, please. Hide a little pink inside.',
-  '醫生叫我別吃紅的，裡外都要熟！': 'Doctor says no red meat. So: no red at all!',
-  '金磚要實心的，一點粉紅都不要。': 'Solid gold bricks. Not one speck of pink.',
-  '皮要跟我的鬃毛一樣金，骨邊熟透！': 'Skin as golden as my mane, done to the bone!',
-  '皮要像蜂蜜一樣金，骨頭邊也要熟！': 'Skin like honey, and cooked right to the bone!',
-  '皮要金、骨邊要熟，我就不偷雞了。': "Golden skin, done to the bone, and I'll quit raiding henhouses.",
-  '別問我是不是同類。皮金黃，骨邊熟！': "Don't ask if we're related. Golden skin, done to the bone!",
-  '兩面金黃，裡面不准臉紅！': 'Gold on both sides, and no blushing inside!',
-  '金得像我的尾巴，裡面要熟到底。': 'Gold like my tail, and done all the way through.',
-  '兩面亮金色，熟到底，我要叼走！': "Shiny gold, fully done. I'm stealing it!",
-  '門一全開就停！肉要胖得像我的肚子。': 'Stop the moment it opens! Keep it plump like my belly.',
-  '大門全開，肉還胖胖的，就是現在！': 'Doors wide open, still chubby. Now!',
-  '等它把門全打開，趁肉還胖就給我。': "Wait till the door's wide open, then grab it while it's plump.",
-  '開門後再等一下，肉要縮得小小 QQ 的！': "After it opens, wait a bit. I like 'em small and chewy!",
-  '開了門別急，等肉皺成小老頭。': "It's open? No rush. Let it wrinkle like a tiny grandpa.",
-  '從頭紅到尾，像剛泡完溫泉！': 'Red from head to tail, fresh from the hot tub!',
-  '全身紅通通，頭跟尾不准偏心。': 'Red all over. No favorites between head and tail.',
-  '外面金得像蜂蜜，裡面軟得像我的床！': 'Golden as honey outside, soft as my bed inside!',
-  '我要一朵曬成金色的雲，別掉下來。': "One suntanned cloud, please. Don't let it fall.",
-  '兩面曬成金黃色，心要軟綿綿！': 'Tan both sides, keep the heart all squishy!',
-  '外面金金的，中間軟到我笑出來！': 'Golden outside, so soft inside it makes me giggle!',
-  '兩面帶金斑，中間要軟綿綿。': 'Gold freckles on both sides, mushy middle.',
-  '膨得像我漂在海上的肚子，兩面金黃！': 'Puffed like my floating belly, gold on both sides!',
-  '膨膨的、兩面金，像我剛吹乾的尾巴！': 'Golden and fluffy, like my tail after a blow-dry!',
-  '膨到最得意的那一刻，兩面金黃就停。': 'Stop at peak puff, gold on both sides.',
-  '皮要笑到裂一點點，別笑到焦掉！': 'Make the skin crack a smile, not burn up laughing!',
-  '每一面的皮都要「啪」，裂開一點點！': 'I want a little SNAP on every side!',
-  '皮要微微裂開，像在偷笑。': 'Skin split just a bit, like a sneaky grin.',
+  // 開局示範：要烤成什麼樣子
+  '兩面金黃，裡面紅紅的': 'Golden outside, red inside',
+  '兩面金黃，裡面粉紅色': 'Golden outside, pink inside',
+  '兩面金黃，裡面剩一點粉紅': 'Golden outside, a hint of pink inside',
+  '六面金黃，裡面剩一點粉紅': 'Six golden sides, a hint of pink inside',
+  '六面金黃，裡面沒有粉紅': 'Six golden sides, no pink inside',
+  '整隻金黃，骨頭邊也熟透': 'Golden all over, cooked to the bone',
+  '兩面金黃，裡面全熟': 'Golden both sides, cooked through',
+  '殼全開，肉還胖胖的': 'Shell wide open, meat still plump',
+  '殼全開，肉縮小一圈': 'Shell wide open, meat shrunken',
+  '頭、身、尾都變紅': 'Red from head to tail',
+  '整顆金黃，還插在竹籤上': 'Golden all over, still on the stick',
+  '兩面金黃點點，中間變軟': 'Golden spots both sides, soft inside',
+  '膨起來，兩面金黃': 'Puffed up, golden both sides',
+  '每一面都金黃，皮微微裂開': 'Golden all around, skin just split',
+  // 灑調味料
+  '時間到！': "Time's up!",
+  鹽: 'Salt',
+  白芝麻: 'Sesame',
+  蔥: 'Scallions',
+  彩色巧克力米: 'Sprinkles',
+  關火了: 'Fire off',
+  '快擠進圈圈！要灑{0}了': 'Squeeze into the circle! {0} coming!',
 
   // 動物顧客：結算（0、1、2、3 顆星）
   '吼！我寧願去啃樹皮！': "Roar! I'd rather chew bark!",
@@ -1154,7 +1100,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #menu nav b{font-size:22px;font-weight:900;white-space:nowrap}#menu nav span{font-size:14px;font-weight:500;text-align:right;line-height:1.3}#menu nav #modeRoom{background:var(--yel);box-shadow:0 5px 0 #b8860b}#menu nav button:active{translate:0 3px}
 #menu footer{display:flex;gap:10px}#menu footer button{min-height:44px;padding:0 18px;border-radius:12px;background:#2a100bd9;font-weight:700}
 #labTest summary{font-weight:700;min-height:36px;line-height:36px;cursor:pointer}#labTest div{display:grid;gap:8px}
-:lang(en) #menu h1{font-size:clamp(44px,14vw,76px)}:lang(en) #flip{font-size:23px}:lang(en) #briefHow{font-size:20px}:lang(en) #room label{grid-template-columns:3.6em 1fr}
+:lang(en) #menu h1{font-size:clamp(44px,14vw,76px)}:lang(en) #flip{font-size:23px}:lang(en) #room label{grid-template-columns:3.6em 1fr}
 /* 訂單與倒數 */
 #order{position:absolute;top:calc(12px + var(--st));left:var(--sl);max-width:calc(50% - 60px);pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000}
 #temp{font-size:28px;font-weight:900;line-height:1.1;color:var(--yel);font-variant-numeric:tabular-nums}#temp.up{color:#ff7a45}#want{font-weight:900;font-size:16px;line-height:1.4}
@@ -1213,11 +1159,11 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 #keys{position:absolute;left:200px;right:200px;bottom:20px;font-size:14px;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}
 #swipe{display:none;position:absolute;right:calc(var(--sr) + 6px);bottom:calc(30px + var(--sb));max-width:9em;text-align:right;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 /* 開局說明：疊在烤網畫面上方，不擋住自己的食材 */
-#ready{position:absolute;left:0;right:0;top:0;z-index:4;grid-template-columns:118px minmax(0,460px) auto;justify-content:center;align-items:center;gap:22px;padding:calc(14px + var(--st)) calc(var(--sr) + 14px) 40px calc(var(--sl) + 14px);background:linear-gradient(#1a0705f2,#1a0705d9 calc(100% - 34px),#1a070500);pointer-events:none}
-#briefFace svg,#face svg,#bigface svg{display:block;width:100%;height:auto}#briefFace svg{border-radius:18px}#briefName{font-size:20px;font-weight:900;line-height:1.3;color:var(--yel)}
-#briefHow{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:9px 14px;font-size:23px;font-weight:900;line-height:1.35;margin:6px 0 8px;}#briefHow span{display:inline-block}#briefHow::before{content:"";position:absolute;left:-10px;top:50%;translate:0 -50%;border:8px solid transparent;border-left:0;border-right:12px solid var(--paper)}#briefMove{font-size:16px;line-height:1.4}
-#order.play{grid-template-columns:32px auto;justify-content:start;align-items:center;gap:1px 7px}#face{width:32px;height:32px;border-radius:8px;overflow:hidden}#want{grid-column:1/-1}#tip{font-size:14px;line-height:1.45}
-#count{font-size:84px;font-weight:900;line-height:1;min-width:.7em;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
+#ready{position:absolute;inset:0;z-index:4;grid-template:auto min(96vw,50vh) auto auto/minmax(0,1fr);align-content:center;justify-items:center;text-align:center;gap:4px;padding:calc(7vh + var(--st)) calc(var(--sr) + 14px) calc(9vh + var(--sb)) calc(var(--sl) + 14px);pointer-events:none;text-shadow:0 2px 8px #000a}
+#bigface svg{display:block;width:100%;height:auto}#briefStage{width:100%;height:100%;min-height:0}#briefName{font-size:38px;font-weight:900;line-height:1.2;color:var(--yel)}#briefName small{display:block;font-size:.62em;color:var(--paper)}
+#briefHow{font-size:27px;font-weight:900;line-height:1.3;text-wrap:balance}#briefMove{font-size:17px;line-height:1.4;opacity:.9;text-wrap:balance}
+#order.play{justify-content:start;gap:1px}#tip{font-size:14px;line-height:1.45}
+#count{position:absolute;right:calc(18px + var(--sr));top:calc(12px + var(--st));font-size:60px;font-weight:900;line-height:1;min-width:.7em;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
 [data-state=ready] :is(#order,#clock,#corner){display:none}
 /* 結算：橫向時在右側分兩欄，直向時在下方 */
 #result{position:absolute;right:var(--sr);top:50%;translate:0 -50%;width:min(430px,46vw);max-height:calc(100% - 20px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 18px;gap:12px;color-scheme:light}
@@ -1241,7 +1187,7 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 /* 橫向：選單在左邊，肉在右邊 */
 @media(orientation:landscape){#menu{grid-template-columns:minmax(0,420px);grid-template-rows:auto auto auto;align-content:center;justify-content:start;justify-items:start;padding-left:calc(var(--sl) + 4vw);background:linear-gradient(90deg,#1a0705f2,#1a0705b8 38%,#1a070500 62%)}#menu header{text-align:left}#menu h1{font-size:clamp(46px,7vw,92px)}:lang(en) #menu h1{font-size:clamp(38px,5.6vw,72px)}}
 /* 手機橫向 */
-@media(max-height:560px) and (orientation:landscape){
+@media(max-height:560px) and (orientation:landscape){#ready{grid-template:1fr auto auto auto 1fr/minmax(0,1.15fr) minmax(0,1fr);justify-items:start;text-align:left;padding-block:10px;gap:6px 18px}#briefStage{grid-area:1/1/-1/2}#briefName{grid-area:2/2}#briefHow{grid-area:3/2}#briefMove{grid-area:4/2}
 #menu{gap:10px;padding-top:10px;padding-bottom:10px}#menu nav{gap:8px}#menu nav button{min-height:50px}#menu header p{font-size:15px;margin-top:2px}
 #room>div{width:min(620px,100%);padding:12px 18px}#entry,#lobby{gap:8px}#codeBig{font-size:34px}#members{grid-template-columns:1fr 1fr}#hostOnly{grid-template-columns:1fr 1fr;gap:8px 14px}#go{grid-column:1/-1}#room .big{min-height:48px}
 #lab>div{width:min(640px,100%);grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 16px}#lab :is(h2,p,#labGo){grid-column:1/-1}#lab p{display:none}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(76px + var(--st))}
@@ -1252,13 +1198,13 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 /* 直向 */
 @media(orientation:portrait){
 #modes{bottom:auto;top:calc(68px + var(--st));gap:4px}#modes button{padding:0 9px;font-size:13px}#finish{top:calc(118px + var(--st))}
-#ready{grid-template-columns:76px minmax(0,1fr) auto;gap:12px;padding-bottom:44px}#briefName{font-size:18px}#briefHow{font-size:19px;padding:8px 11px}#briefMove{font-size:13px;letter-spacing:-.02em}#count{font-size:46px}
-#order{top:calc(6px + var(--st));max-width:calc(50% - 34px)}#temp{font-size:25px}#want{font-size:13px;white-space:nowrap}:lang(en) #briefHow{font-size:17px}:lang(en) #want{white-space:normal;line-height:1.2}#clock{top:calc(5px + var(--st));width:56px;height:56px;border-width:4px}#time{font-size:25px}#corner{top:calc(11px + var(--st))}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}
+#briefName{font-size:34px}#briefHow{font-size:24px}#briefMove{font-size:15px}#count{font-size:46px}
+#order{top:calc(6px + var(--st));max-width:calc(50% - 34px)}#temp{font-size:25px}#want{font-size:13px;white-space:nowrap}:lang(en) #want{white-space:normal;line-height:1.2}#clock{top:calc(5px + var(--st));width:56px;height:56px;border-width:4px}#time{font-size:25px}#corner{top:calc(11px + var(--st))}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}
 #alert{bottom:calc(172px + var(--sb));font-size:16px}
 #result{right:auto;left:50%;top:auto;bottom:calc(12px + var(--sb));translate:-50%;width:min(430px,calc(100% - 24px))}}
 @media(orientation:portrait) and (max-width:759px){#keys{display:none!important}}
 @media(prefers-reduced-motion:reduce){#flip.count{animation:none}#stars .on{animation:none}}
-@media(max-width:379px){#briefHow{font-size:17px!important}#ready{grid-template-columns:66px minmax(0,1fr) auto!important;gap:11px!important}#count{font-size:40px!important}}
+@media(max-width:379px){#briefName{font-size:30px!important}#briefHow{font-size:21px!important}}
 </style>
 </head>
 <body data-state="title">
@@ -1267,14 +1213,14 @@ svg{display:block}.ln{fill:none;stroke:#2a0d08;stroke-width:4;stroke-linecap:rou
 
   <svg id="lines" class="hud"></svg><div id="labels" class="hud"></div>
   <div class="hud">
-    <div id="order" class="play"><div id="face"></div><p id="temp"></p><p id="want"></p></div>
+    <div id="order" class="play"><p id="temp"></p><p id="want"></p></div>
     <div id="clock"><span id="time"></span></div>
     <div id="corner">
       <div id="tools"><button id="open">選單</button><button id="mute" aria-pressed="false">靜音</button></div>
     </div>
   </div>
   <p id="alert" class="hud" hidden></p>
-  <div id="ready"><div id="briefFace"></div><div id="briefText"><h2 id="briefName"></h2><p id="briefHow"></p><p id="briefMove"></p></div><div id="count"></div></div>
+  <div id="ready"><h2 id="briefName"></h2><div id="briefStage"></div><p id="briefHow"></p><p id="briefMove"></p><div id="count"></div></div>
   <div id="pad" class="play" aria-label="移動搖桿"><div id="knob"></div></div>
   <div id="modes" class="play" aria-label="電腦玩家的行為"></div><button id="finish" class="play" hidden>結算</button>
   <p id="keys" class="play"></p>
@@ -1383,7 +1329,7 @@ const showName = (name, online) => {
    segments 是低多邊形的面數，越小越簡單。
    glsl：表面顏色。raw 生、ckd 剛熟、gold 金黃、mk 烙痕深淺、R 粗糙度；fc 是每個三角面自己的亂數（0～1）
    real: true 是擬真食材：表面圓滑、有細紋和油亮反光。H 是表面凹凸（公分）、G 是油亮程度（0～1）、W 是表面那層水膜的濕潤程度（0～1）
-   GM、DK 是金黃、深褐的比例（0～1），不寫就整面一起變色；想要一點一點變色才需要寫、px 是一個像素有幾公分
+   GM、DK 是金黃、深褐的比例（0～1），不寫就整面一起變色；想要一點一點變色才需要寫、gK 是邊緣光和天空反光的比例（1 = 一般，深色食材調小才不會泛白）、px 是一個像素有幾公分
    mesh(u,v,w)：只給眼睛看的外型；受熱、碰撞仍然用 shape()，所以改外觀不會影響難度
    ══════════════════════════════════════════════════════════════ */
 const { sin, cos, abs, max, min, pow, sqrt, atan2, PI } = Math;
@@ -1589,6 +1535,7 @@ function spline(points, x) {
 
 const LOOKS = {
   filet: {
+    cut: true, // 開局示範時切開，看得到內芯的顏色
     kind: 'slab',
     layered: true,
     real: true, // slab 片狀、cylinder 圓柱（會滾動）、cube 骰子；layered 表示側面看得到內外熟度漸層
@@ -1632,6 +1579,7 @@ const LOOKS = {
       float crust=smoothstep(.45,1.,d)*t; H=(fib*.05+noise(P*3.)*.03)*(1.-crust)+(cr*.09+noise(P*1.8)*.12)*crust; H*=1.-smoothstep(.05,.13,px); R=mix(.42,.55,crust); G=mix(.6,.3,crust)+.2*noise(P*1.7+5.);`,
   },
   cube: {
+    cut: true,
     kind: 'cube',
     real: true,
     half: [1.45, 1.45, 1.45],
@@ -1734,36 +1682,58 @@ const LOOKS = {
           0.72 +
           0.3 * Math.exp(-((x + 0.12) ** 2 * 3.4 + (z + 0.2) ** 2 * 4)) -
           0.1 * Math.exp(-((x * x * 0.45 + z - 0.52) ** 2) * 70);
-      return [x * 1.6 * lump * (1 - 0.1 * max(0, -z)), y * (y > 0 ? top : 0.5) - 0.12, z * 1.2 * lump - 0.02];
+      return [x * 1.76 * lump * (1 - 0.14 * max(0, -z)), y * (y > 0 ? top * 1.04 : 0.5) - 0.12, z * 1.3 * lump - 0.02];
     },
-    // 上下兩片殼：殼頂靠近後方的鉸鏈，生長紋一圈圈往外擴。part 的小數是「離殼頂多遠」，給顏色用
+    // 上下兩片殼。照文蛤的樣子：圓三角形、靠鉸鏈的殼頂又圓又鼓，往開口越來越扁，邊緣細薄。part 的小數是「離殼頂多遠」，給生長紋用
     extra(g) {
-      const n = 36,
-        m = 9;
+      const n = 48,
+        m = 12,
+        rim = (a) => {
+          const back = max(0, -sin(a)),
+            c = cos(a);
+          return [c * 2.25 * (1 + 0.05 * c) * (1 - 0.34 * pow(back, 1.25)), sin(a) * 1.76 + 0.02];
+        };
+      const ring = Array.from({ length: 180 }, (_, i) => {
+        const p = rim((i / 180) * PI * 2);
+        return [atan2(p[1], p[0]), Math.hypot(...p)];
+      }).sort((a, b) => a[0] - b[0]);
+      const reach = (x, z) => {
+        const a = atan2(z, x);
+        let i = ring.findIndex((q) => q[0] >= a);
+        if (i < 0) i = 0;
+        const p = ring[(i + 179) % 180],
+          q = ring[i],
+          d = (q[0] - p[0] + 2 * PI) % (2 * PI) || 1;
+        return mix(p[1], q[1], clamp(((a - p[0] + 2 * PI) % (2 * PI)) / d));
+      };
+      // 殼面的高度：f 是往邊緣走了多遠，front 是往開口走了多遠（0 鉸鏈、1 開口）
+      const dome = (x, z) => {
+        const f = min(1, Math.hypot(x, z) / reach(x, z)),
+          front = clamp((z + 1.74) / 3.52);
+        return (
+          1.24 *
+            pow(max(0, 1 - f * f), mix(0.46, 0.92, smooth(0.15, 0.95, front))) *
+            mix(1.06, 0.66, smooth(0.25, 1, front)) +
+          0.2 * Math.exp(-((x + 0.1) ** 2 * 2.6 + (z + 1.12) ** 2 * 5)) * smooth(1, 0.8, f)
+        );
+      };
       for (const s of [-1, 1]) {
         const O = [],
           I = [];
         for (let j = 0; j <= m; j++)
           for (let i = 0; i < n; i++) {
-            const t = j / m,
-              a = (i / n) * PI * 2,
-              r = sin((t * PI) / 2),
-              h = pow(max(0, cos((t * PI) / 2)), 0.72) * 1.08 * (1 - 0.5 * pow(1 - r, 1.5)),
-              back = max(0, -sin(a)),
-              narrow = 1 - 0.3 * pow(back, 1.4) * abs(cos(a)) - 0.02 * back;
-            const at = (k) => [
-              cos(a) * r * 2.25 * k * narrow,
-              s * (0.015 + h * 1.12 * k),
-              sin(a) * r * 1.76 * k + 0.02 - 1.26 * (1 - r) * k,
-            ];
+            const r = sin(((j / m) * PI) / 2),
+              [ex, ez] = rim((i / n) * PI * 2),
+              x = ex * r - 0.14 * (1 - r),
+              z = ez * r - 1.3 * (1 - r),
+              y = dome(x, z);
             if (!j && i) {
               O.push(O[0]);
               I.push(I[0]);
               continue;
             } // 殼頂共用同一個點，反光才會圓滑
-            O.push(g.vert(...at(1), (s > 0 ? 6 : 5) + r * 0.4));
-            const q = at(0.94);
-            I.push(g.vert(q[0], q[1] * 0.82, q[2], (s > 0 ? 8 : 7) + r * 0.4));
+            O.push(g.vert(x, s * (0.012 + y), z, (s > 0 ? 6 : 5) + r * 0.4));
+            I.push(g.vert(x * 0.955, s * (0.01 + y * 0.84), z * 0.955, (s > 0 ? 8 : 7) + r * 0.4));
           }
         const quad = (A, a, b, c, d, f) =>
           f ? (g.tri(A[a], A[c], A[b]), g.tri(A[b], A[c], A[d])) : (g.tri(A[a], A[b], A[c]), g.tri(A[b], A[d], A[c]));
@@ -1778,19 +1748,12 @@ const LOOKS = {
           }
         for (let i = 0; i < n; i++) {
           // 殼的邊緣
-          const e = (q, k, y) => [
-              cos(q) * 2.25 * k * (1 - 0.3 * pow(max(0, -sin(q)), 1.4) * abs(cos(q)) - 0.02 * max(0, -sin(q))),
-              s * y,
-              sin(q) * 1.76 * k + 0.02,
-            ],
-            id = s > 0 ? 6.4 : 5.4;
-          const [a, b, c, d] = [
-            [i, 1, 0.015],
-            [i + 1, 1, 0.015],
-            [i, 0.94, 0.0144],
-            [i + 1, 0.94, 0.0144],
-          ].map(([q, k, y]) => g.vert(...e((q / n) * PI * 2, k, y), id));
-          quad([a, b, c, d], 0, 1, 2, 3, s < 0);
+          const id = s > 0 ? 6.4 : 5.4,
+            e = (q, k, y) => {
+              const p = rim((q / n) * PI * 2);
+              return g.vert(p[0] * k, s * y, p[1] * k, id);
+            };
+          quad([e(i, 1, 0.012), e(i + 1, 1, 0.012), e(i, 0.955, 0.01), e(i + 1, 0.955, 0.01)], 0, 1, 2, 3, s < 0);
         }
       }
       // 以下都是肉。part 的小數分辨部位：0.1 斧足、0.2 水管、0.3 裙邊
@@ -1889,16 +1852,11 @@ const LOOKS = {
             a = (i / mn) * PI * 2,
             r = mix(0.45, 0.9, t),
             back = max(0, -sin(a)),
-            narrow = 1 - 0.3 * pow(back, 1.4) * abs(cos(a)),
+            narrow = 1 - 0.34 * pow(back, 1.25),
             wave = t * t * (0.035 * sin(a * 13) + 0.025 * sin(a * 21 + 1));
-          M.push(
-            g.vert(
-              cos(a) * r * 2.12 * narrow,
-              mix(-0.5, 0.06, t * t) + wave + 0.1 * sin(t * PI),
-              sin(a) * r * 1.66 - 0.3 * (1 - r),
-              0.3 + 0.04 * t,
-            ),
-          );
+          const x = cos(a) * r * 2.12 * narrow,
+            z = sin(a) * r * 1.66 - 0.3 * (1 - r);
+          M.push(g.vert(x, 0.07 - dome(x, z) * 0.82 + 0.05 * t + max(0, wave), z, 0.3 + 0.04 * t));
         }
       for (let j = 0; j < mm; j++)
         for (let i = 0; i < mn; i++) {
@@ -1912,21 +1870,24 @@ const LOOKS = {
       strand(
         g,
         [
-          [-0.75, 0, -1.72],
-          [-0.3, 0.02, -1.8],
-          [0.3, 0.02, -1.8],
-          [0.75, 0, -1.72],
+          [-0.7, 0, -1.6],
+          [-0.3, 0.02, -1.68],
+          [0.3, 0.02, -1.68],
+          [0.7, 0, -1.6],
         ],
-        (t) => 0.1 + 0.12 * sin(t * PI),
+        (t) => 0.06 + 0.13 * sin(t * PI),
         4,
         7,
       ); // 連著兩片殼的韌帶
     },
     glsl: `
       float gr=clamp(fract(vPart+.5)-.5,0.,.4)*2.5,n1=noise(P*1.4+3.),n2=noise(P*5.);
-      if(part>4.5&&part<6.5){ // 外殼：褐色到米黃的生長紋
-        float w1=gr+(n1-.5)*.05,ring=noise(vec3(w1*13.,2.,part)),fine=sin(w1*95.)*.5+.5; raw=mix(#6b3f1c,#c79a5c,smoothstep(.2,.8,ring)); raw=mix(raw,#e8d5ac,smoothstep(.72,.98,gr)*.7); raw=mix(raw,#3f2412,smoothstep(.62,.8,noise(vec3(w1*7.,8.,part)))*.7+(1.-smoothstep(.05,.3,gr))*.35);
-        raw=mix(raw,#efe2c4,smoothstep(.6,.75,noise(vec3(P.x*3.,w1*3.,P.z*3.)))*.22); raw*=.8+.26*fine*smoothstep(.12,.03,px)+.06; ckd=mix(raw,#d9b27a,.22); gold=mix(raw,#a8652c,.32); raw=mix(#6b4626,raw,smoothstep(.02,.2,gr)); ckd=mix(#7a5230,ckd,smoothstep(.02,.2,gr)); H=(ring*.06+fine*.022)*(1.-smoothstep(.03,.09,px))*smoothstep(1.,.9,gr); G=.8*smoothstep(.1,.4,gr); R=.3; W=.75*smoothstep(.15,.45,gr); }
+      if(part>4.5&&part<6.5){ // 外殼：深栗褐色，一圈圈深淺交錯的生長紋，外面有一層像上了漆的光澤
+        float w1=gr+(n1-.5)*.035,ring=noise(vec3(w1*11.,2.,7.)),band=smoothstep(.56,.74,noise(vec3(w1*6.5,8.,3.))),fine=sin(w1*120.)*.5+.5,keep=1.-smoothstep(.03,.1,px);
+        raw=mix(#3a1407,#80380f,smoothstep(.2,.85,ring)); raw=mix(raw,#1d0c07,band*.75); raw=mix(raw,#a85a24,smoothstep(.6,.8,noise(vec3(w1*17.,4.,1.)))*.35);
+        float ray=abs(fract(atan(P.x+.1,P.z+1.9)*3.4+(noise(vec3(w1*9.,P.x*2.,5.))-.5)*.9)-.5); raw=mix(raw,#c99a66,smoothstep(.1,.02,ray)*smoothstep(.55,.15,gr)*.45); // 殼頂附近淡淡的放射斑
+        raw=mix(#c9a077,raw,smoothstep(.0,.13,gr)); raw=mix(raw,#c79a6a,smoothstep(.965,1.,gr)*.8); raw*=(.88+.16*fine*keep)*vec3(.8,.62,.5);
+        ckd=mix(raw,#9a5a2c,.16); gold=mix(raw,#6e3a18,.3); H=(ring*.01+fine*.003)*keep*smoothstep(1.,.92,gr); G=.12; R=.38; W=.95; gK=.18; }
       else if(part>6.5){ // 內殼：白裡透粉，邊緣和後側帶紫
         raw=mix(#f7efe6,#edc9b4,smoothstep(.75,.1,gr)*.6+n1*.15); raw=mix(raw,#6f5a7c,smoothstep(.62,.95,gr)*smoothstep(-.1,1.7,-P.x+n1*.8-.2)*.75); raw=mix(raw,#fffaf0,smoothstep(.93,1.,gr)*.6); ckd=mix(raw,#fbe6c8,.25); gold=mix(raw,#dba868,.35); G=.45*smoothstep(.1,.6,gr); R=.3; W=.5*smoothstep(.2,.7,gr); H=0.; }
       else if(part>3.5){ raw=mix(#3b2416,#5c3a20,n2); ckd=raw; gold=raw*.8; R=.6; G=.2; }
@@ -1935,7 +1896,7 @@ const LOOKS = {
         if(id<.5){ float up=smoothstep(-.1,.75,P.y),gut=smoothstep(.5,.72,noise(P*1.5+20.))*smoothstep(.2,.7,P.y); raw=mix(#d9cfc0,#fbf7f0,up*.8+n1*.2); raw=mix(raw,#b7ab93,gut*.28); ckd=mix(#efdab4,#fffaf0,up*.85+n1*.15); ckd=mix(ckd,#dcc394,gut*.3); gold=mix(ckd,#e0a55c,.3-.12*up); H=noise(P*vec3(2.,2.,4.))*.03; }
         else if(id<1.5){ raw=mix(#f3e6d6,#e8935a,smoothstep(.25,.95,al)); raw=mix(raw,#fff0e0,n3*.25); ckd=mix(#fbeed8,#e98a48,smoothstep(.25,.95,al)); gold=mix(ckd,#c9682a,.4); H=n3*.03; }
         else if(id<2.5){ raw=mix(#f2e6d8,#c9a68a,al*.75+n2*.15); raw=mix(raw,#5b3a34,smoothstep(.7,.95,al)*.8+smoothstep(.66,.8,n2)*.4); ckd=mix(#faecd4,#dcae7c,al*.75+n2*.15); ckd=mix(ckd,#7a4830,smoothstep(.86,1.,al)*.6+smoothstep(.66,.8,n2)*.35); if(vPart>.243){ raw=#40282a; ckd=#54301f; } gold=ckd*vec3(.92,.76,.58); H=noise(vec3(al*13.,1.,5.))*.012; }
-        else { raw=mix(#e6dccd,#fbf5ea,n1); raw=mix(raw,#3a2c2b,smoothstep(.5,.72,al+(n2-.5)*.2)*(1.-.6*smoothstep(.85,1.,al))*.85); ckd=mix(#f0dcb6,#fff2d8,n1); ckd=mix(ckd,#4a3024,smoothstep(.5,.72,al+(n2-.5)*.2)*(1.-.6*smoothstep(.85,1.,al))*.8); gold=mix(ckd,#cf8f4c,.4); H=noise(vec3(atan(P.z,P.x)*9.,al*2.,3.))*.05; }
+        else { raw=mix(#e6dccd,#fbf5ea,n1); raw=mix(raw,#8d7468,smoothstep(.5,.72,al+(n2-.5)*.2)*(1.-.6*smoothstep(.85,1.,al))*.85); ckd=mix(#f0dcb6,#fff2d8,n1); ckd=mix(ckd,#c39a6c,smoothstep(.5,.72,al+(n2-.5)*.2)*(1.-.6*smoothstep(.85,1.,al))*.8); gold=mix(ckd,#cf8f4c,.4); H=noise(vec3(atan(P.z,P.x)*9.,al*2.,3.))*.05; }
         H=(H+n2*.02)*(1.-smoothstep(.06,.16,px)); G=.9; R=.2; W=1.; }`,
   },
   prawn: {
@@ -3261,7 +3222,7 @@ class SoftBody {
   }
   // 隨熟度改變外型：縮放（shrink）、彎曲（bend，草蝦捲起）、開殼（opens，蛤蜊）
   reshape(cooked) {
-    const { bend, half, opens } = this.look,
+    const { bend, half, opens, size = 1 } = this.look,
       t = smooth(0.05, 0.8, cooked);
     this.cooked = cooked;
     this.scale = this.food.shrink.map((s) => 1 + (s - 1) * t * CONFIG.effects.shrink);
@@ -3284,15 +3245,15 @@ class SoftBody {
       for (let i = 0; i < this.vertexCount; i++) {
         const j = i * 3,
           y = rest[j + 1],
-          z = rest[j + 2] + 1.75;
+          z = rest[j + 2] + 1.75 * size;
         if (Math.round(part[i]) === 6 || Math.round(part[i]) === 8) {
           out[j + 1] = y * c + z * s;
-          out[j + 2] = -y * s + z * c - 1.75;
+          out[j + 2] = -y * s + z * c - 1.75 * size;
         } // 上殼繞著鉸鏈打開
         else if (Math.round(part[i]) === 0) {
           const k = this.meat * mix(0.68, 1, smooth(0.1, 0.9, this.open));
           out[j] = rest[j] * k;
-          out[j + 1] = rest[j + 1] * k - 0.08 * smooth(0, 1, this.open);
+          out[j + 1] = rest[j + 1] * k - 0.08 * size * smooth(0, 1, this.open);
           out[j + 2] = rest[j + 2] * k;
         } // 蛤蜊肉：關著時水管和斧足縮在殼裡，打開才伸出來；全開後縮水
       }
@@ -4073,8 +4034,26 @@ class CubeBody extends SoftBody {
     this.place(1 - Math.exp(-H * mix(45, 130, this.firmness)));
   }
 }
+// 食材設定表的 size：整個食材（外型、物理、碰撞）一起放大幾倍
+const sized = new Map();
+function lookOf({ look, size: k = 1 }) {
+  const L = LOOKS[look],
+    key = `${look}${k}`,
+    grow = (p) => p.map((v) => v * k);
+  if (k === 1) return L;
+  if (!sized.has(key))
+    sized.set(key, {
+      ...L,
+      size: k,
+      half: grow(L.half),
+      shape: (...a) => grow(L.shape(...a)),
+      mesh: L.mesh && ((...a) => grow(L.mesh(...a))),
+      extra: L.extra && ((g) => L.extra({ ...g, vert: (x, y, z, id) => g.vert(x * k, y * k, z * k, id) })),
+    });
+  return sized.get(key);
+}
 const createBody = (food) =>
-  new (food.skewer ? SkewerBody : LOOKS[food.look].kind === 'cube' ? CubeBody : SoftBody)(food, LOOKS[food.look]);
+  new (food.skewer ? SkewerBody : LOOKS[food.look].kind === 'cube' ? CubeBody : SoftBody)(food, lookOf(food));
 
 /* ══════════════════════════════════════════════════════════════
    第 7 區：主機模擬（HostSim），所有玩家共用的一套物理
@@ -4205,6 +4184,16 @@ class HostSim {
       };
     });
     this.players.forEach((p) => this.measure(p));
+  }
+
+  // 灑調味料的時間：關火，熟度停在這一刻，大家放心往中間擠也不會影響分數
+  turnOff() {
+    if (this.cool) return;
+    this.cool = true;
+    for (const p of this.players) {
+      Object.assign(p.heat, { fire: 0, still: 0, scaldTime: 0, temp: 0 });
+      p.heat.drops.length = 0;
+    }
   }
 
   player(id) {
@@ -4410,7 +4399,7 @@ class HostSim {
   // 現在能不能噴：還有熱汁，而且正停在指定的階段
   juiceReady(p) {
     const J = p.food.juice;
-    if (!J || p.shots <= 0 || p.body.airborne) return false;
+    if (!J || this.cool || p.shots <= 0 || p.body.airborne) return false;
     const S = p.food.stages,
       i = S.findIndex((s) => s[0] === J.stage),
       c = p.heat.core;
@@ -4610,7 +4599,9 @@ class HostSim {
   tick(active) {
     this.time += TICK;
     this.ticks++;
-    if (active) for (const p of this.players) if (p.bot) BOTS[p.bot].think(p, this, TICK);
+    if (active)
+      for (const p of this.players)
+        if (p.bot) (this.cool && CONFIG.topping.botsJoin && p.bot !== 'idle' ? rush : BOTS[p.bot].think)(p, this, TICK);
     for (const p of this.players) {
       this.tryFlip(p);
       this.standUp(p);
@@ -4656,7 +4647,7 @@ class HostSim {
       } // 底下的肉被帶動時，上面的跟著走
     this.players.forEach((p) => this.measure(p));
     this.updateStacks();
-    if (active && this.ticks % 6 === 0) this.cook(TICK * 6);
+    if (active && !this.cool && this.ticks % 6 === 0) this.cook(TICK * 6);
   }
   // 片狀食材側著卡住時（例如靠著牆），自動彈起來躺平
   standUp(p) {
@@ -5078,7 +5069,12 @@ function cookPlan(p, host) {
     useFace = W.surface !== 0,
     useCore = f.hasCore && W.core !== 0,
     vals = c.faces.map((_, i) => c.faceValue(i)),
-    left = max(3, CONFIG.round.seconds - host.cookTime);
+    left = max(
+      3,
+      CONFIG.round.seconds -
+        (CONFIG.topping.enabled ? CONFIG.topping.circleSeconds + CONFIG.topping.fallSeconds : 0) -
+        host.cookTime,
+    );
   const face = useFace ? vals.reduce((s, v) => s + max(0, gold - v), 0) : 0,
     core = useCore ? max(0, o.core + b.bias * 0.5 - c.core) : 0,
     start = f.browningStartTemp ?? H.browningStartTemp;
@@ -5231,6 +5227,30 @@ function cookSausage(p, plan, dt) {
     p.input.x = n[0] * b.way * 0.8;
     p.input.z = n[1] * b.way * 0.8;
   }
+}
+// 灑調味料時，電腦玩家也往圓圈擠，到了就跳一下
+function rush(p, host, dt) {
+  const b = p.brain,
+    i = p.input,
+    [x, , z] = p.body.center,
+    d = Math.hypot(x, z) || 1;
+  i.hold = false;
+  i.charge = 0;
+  i.spin = !!p.food.skewer;
+  if (botStruggle(p, host, dt)) return;
+  b.hop = (b.hop ?? rand(0.3, 1.6)) - dt;
+  if (p.body.roll) {
+    i.x = i.z = 0;
+    if (d > 3 && b.hop < 0) {
+      host.roll(p.id, -x, -z);
+      b.hop = 0.35;
+    }
+    return;
+  }
+  const go = d < 1.5 ? 0 : min(1, d / 3);
+  i.x = (-x / d) * go;
+  i.z = (-z / d) * go;
+  if (p.food.stackable && d < 9 && b.hop < 0 && host.flip(p.id, i, 0.3)) b.hop = rand(0.9, 1.8);
 }
 const BOTS = {
   idle: {
@@ -5412,12 +5432,12 @@ const rnd = (
 )(4217);
 
 // 食材材質：vB 是上色值，vC 是內部熟度。顏色順序：生 → 剛熟 → 金黃 → 深褐 → 焦黑
-function foodMaterial(food, look, U) {
+function foodMaterial(food, look, U, cut = false) {
   const mat = new THREE.MeshStandardMaterial({
     flatShading: !look.real,
     side: look.opens ? THREE.DoubleSide : THREE.FrontSide,
   });
-  mat.customProgramCacheKey = () => 'food-' + food.look;
+  mat.customProgramCacheKey = () => 'food-' + food.look + (cut ? '-cut' : '');
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader
@@ -5435,14 +5455,14 @@ function foodMaterial(food, look, U) {
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vP,vQ,vW; varying float vB,vC,vPart; flat varying vec3 vF; uniform float uTime,uGold,uBurn,uHeat,uRim,uMarks,uMarkStart,uUneven,uGlow,uGloss,uWet; uniform vec3 uFireColor,uRimColor,uOwner; ${NOISE}
+        varying vec3 vP,vQ,vW; varying float vB,vC,vPart; flat varying vec3 vF; uniform float uTime,uGold,uBurn,uHeat,uRim,uMarks,uMarkStart,uUneven,uGlow,uGloss,uWet; uniform vec3 uFireColor,uRimColor,uOwner; ${cut ? 'uniform float uCut,uCutCore; uniform vec3 uCutBox;' : ''} ${NOISE}
         // 底面小圖用的對照色：藍 = 生、綠 = 剛好、紅 = 焦
-        float gR,gChar,gH=0.,gG=0.,gW=0.; vec3 gN;`,
+        float gR,gChar,gH=0.,gG=0.,gW=0.,gK=1.; vec3 gN;`,
       )
       .replace(
         '#include <color_fragment>',
         `
-        vec3 P=vP,Q=vQ,raw=vec3(1.),ckd=vec3(1.),gold=vec3(.5); float R=.5,mk=1.,sx=P.x,part=floor(vPart+.5);
+        vec3 P=vP/${(look.size ?? 1).toFixed(3)},Q=vQ,raw=vec3(1.),ckd=vec3(1.),gold=vec3(.5); float R=.5,mk=1.,sx=P.x,part=floor(vPart+.5);
         float fc=${look.real ? 'noise(P*2.7+9.)' : 'h3(floor(vF*37.)+.5)'}; // 每個三角面自己的亂數（擬真食材改用平滑的雜訊）
         float GM=-1.,DK=-1.,H=0.,G=0.,W=0.,px=length(fwidth(P));
         float t=${look.layered ? 'smoothstep(.4,.95,abs(Q.y))' : '1.'}; // 1 = 表面，0 = 側面中段
@@ -5460,7 +5480,15 @@ function foodMaterial(food, look, U) {
         col=mix(col,${lin('#3a1509')},clamp(mark*.82,0.,1.));`
         }
         gChar=smoothstep(uBurn-.03,uBurn+.1,b+un*.06); col=mix(col,mix(${lin('#0d0908')},${lin('#2a1f1b')},fc),gChar);
-        gR=mix(R,.95,gChar); gH=H+${look.real ? 'gChar*noise(P*3.)*.08' : '0.'}; gG=G*(1.-gChar*.75)*uGloss; gW=W*(1.-gChar)*uWet; diffuseColor.rgb=col;`,
+        gR=mix(R,.95,gChar); gH=H*${(look.size ?? 1).toFixed(3)}+${look.real ? 'gChar*noise(P*3.)*.08' : '0.'}; gG=G*(1.-gChar*.75)*uGloss; gW=W*(1.-gChar)*uWet; ${
+          !cut
+            ? ''
+            : hex(`if(vP.x*uCut<0.){ // 切面：外圈焦香，越往中間越接近內芯的熟度
+          float cy=abs(vW.y-uCutBox.x)/uCutBox.y,cz=abs(vW.z)/uCutBox.z,ed=pow(pow(cy,4.)+pow(cz,4.),.25),fb=noise(vec3(vW.y*9.,vW.z*3.,2.))-.5,dn=uCutCore+(1.05-uCutCore)*pow(clamp(ed,0.,1.),3.2)+fb*.05;
+          vec3 ic=mix(#8c0f22,#bf2233,smoothstep(.15,.36,dn)); ic=mix(ic,#dd6468,smoothstep(.38,.53,dn)); ic=mix(ic,#d59a8c,smoothstep(.56,.72,dn)); ic=mix(ic,#a98064,smoothstep(.74,.9,dn)); ic*=.93+.3*fb; ic=mix(ic,gold,smoothstep(.9,.97,ed+fb*.04));
+          col=ic; gH=fb*.03; gG=.25; gW=.25; gR=.45; }`)
+        }
+        diffuseColor.rgb=col;`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -5477,17 +5505,17 @@ function foodMaterial(food, look, U) {
         { vec3 wn=inverseTransformDirection(normal,viewMatrix); float down=smoothstep(.35,-.9,wn.y),low=exp(-max(vW.y,0.)/1.6);
           totalEmissiveRadiance+=diffuseColor.rgb*uFireColor*(down*1.5+.35)*low*uHeat; // 炭火由下往上打亮
           float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6)*smoothstep(-.5,.5,wn.y);
-          totalEmissiveRadiance+=uRimColor*rim*uRim*(1.-gChar*.5); // 邊緣光
+          totalEmissiveRadiance+=uRimColor*rim*uRim*gK*(1.-gChar*.5); // 邊緣光
           ${
             !look.real
               ? ''
               : `vec3 V0=normalize(vViewPosition),rd=inverseTransformDirection(reflect(-V0,normal),viewMatrix); float fres=.05+.6*pow(1.-clamp(dot(normal,V0),0.,1.),4.); // 肉汁和油脂的反光：燈泡、招牌燈、炭火
           float lamp=smoothstep(.72,.98,dot(rd,normalize(vec3(-.35,.9,-.25))))*2.6+smoothstep(.85,.99,dot(rd,normalize(vec3(.6,.6,-.55))))*1.8;
           if(gW>0.){ // 水膜：貼在表面的一層水，反光銳利、不受細小凹凸影響，再加上幾顆小水珠
-            float drop=smoothstep(.7,.78,noise(vP*3.1+70.))*(1.-smoothstep(.05,.12,length(fwidth(vP)))); vec3 nf=normalize(mix(gN,normal,.3)+drop*.25*normalize(vec3(dFdx(drop),dFdy(drop),.2)));
+            float drop=gK*smoothstep(.7,.78,noise(vP*3.1+70.))*(1.-smoothstep(.05,.12,length(fwidth(vP)))); vec3 nf=normalize(mix(gN,normal,.3)+drop*.25*normalize(vec3(dFdx(drop),dFdy(drop),.2)));
             vec3 rw=inverseTransformDirection(reflect(-V0,nf),viewMatrix); float fw=.045+.75*pow(1.-clamp(dot(nf,V0),0.,1.),4.);
             float bulb=smoothstep(.93,.965,dot(rw,normalize(vec3(-.35,.9,-.25))))*13.+smoothstep(.965,.985,dot(rw,normalize(vec3(.6,.6,-.55))))*9.+smoothstep(.955,.975,dot(rw,normalize(vec3(.25,.93,.3))))*7.;
-            totalEmissiveRadiance+=gW*fw*(vec3(1.,.94,.84)*(bulb+.8*smoothstep(.1,.95,rw.y))+uFireColor*.7*smoothstep(.1,-.5,rw.y)*uHeat); }
+            totalEmissiveRadiance+=gW*fw*(vec3(1.,.94,.84)*(bulb+.8*gK*smoothstep(.1,.95,rw.y))+uFireColor*.7*smoothstep(.1,-.5,rw.y)*uHeat); }
           totalEmissiveRadiance+=gG*fres*(vec3(1.,.9,.74)*(lamp+.35*smoothstep(0.,1.,rd.y))+uFireColor*.5*smoothstep(.1,-.5,rd.y)*uHeat);`
           }
           totalEmissiveRadiance+=uOwner*uGlow*pow(1.-abs(dot(normal,normalize(vViewPosition))),${look.real ? '3.2' : '1.6'}); // 自己那塊肉的呼吸發光
@@ -5604,7 +5632,7 @@ class PieceView {
                 ),
               )
             : new THREE.RingGeometry(
-                1.9,
+                body.look.half[2] + 0.2,
                 food.juice.range,
                 8,
                 1,
@@ -5864,7 +5892,7 @@ class View {
     r.autoClear = false;
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog('#3a1626', 70, 210);
-    this.cam = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+    this.cam = new THREE.PerspectiveCamera(42, 1, 0.4, 500);
     const L = CONFIG.light,
       E = CONFIG.effects,
       v = (value) => ({ value });
@@ -5888,6 +5916,8 @@ class View {
     this.shake = 0;
     this.slow = 0;
     this.auto = CONFIG.view.autoQuality;
+    this.showcase = new Showcase(this);
+    this.cool = 0;
     this.lights();
     this.world();
     this.coals();
@@ -6180,6 +6210,8 @@ class View {
   // 換一批玩家。me 是自己的編號
   setPlayers(host, me) {
     for (const p of this.pieces) p.dispose();
+    this.season?.dispose();
+    this.season = new Season(this, host.players[0].food);
     this.host = host;
     this.pieces = host.players.map(
       (p) => new PieceView(this, p, { mine: p.id === me, crowd: host.players.length > 1 }),
@@ -6188,6 +6220,7 @@ class View {
   }
   // 有人離開：把他的食材從畫面上拿掉
   removePlayer(player) {
+    if (this.season) this.season.stuck = this.season.stuck.filter((s) => s.piece.player !== player);
     this.pieces = this.pieces.filter((p) => p.player !== player || p.dispose());
   }
   // 場地是固定的直式。直拿時從近的一端看過去；橫拿時鏡頭轉 90 度，讓場地的長邊剛好橫過來
@@ -6274,7 +6307,8 @@ class View {
       this.rumble(me * 0.3);
       this.steam(x, z, 8);
     }
-    if (e.type === 'spray') this.sprayJuice(x, z, e);
+    if (e.type === 'spray') this.sprayJuice(x, z, e, player.body.look.half[2] * 0.9);
+    if (e.type === 'topping') this.season.stick(piece, e.at);
     if (e.type === 'blown') {
       piece.squish(-6);
       this.rumble(me * 0.35);
@@ -6297,16 +6331,17 @@ class View {
       });
   }
   // 蛤蜊的熱汁：一束水滴加蒸氣，朝開口方向噴出去
-  sprayJuice(x, z, { dir, range, angle }) {
+  sprayJuice(x, z, { dir, range, angle }, from) {
+    // from：開口離中心多遠
     const a = atan2(dir[1], dir[0]),
       h = (angle * PI) / 360;
     for (let i = 0; i < 36; i++) {
       const b = a + rand(-h, h),
         v = range * rand(1.2, 2.6);
       this.oil.add({
-        x: x + dir[0] * 1.6,
-        y: 1.1,
-        z: z + dir[1] * 1.6,
+        x: x + dir[0] * from,
+        y: from * 0.55,
+        z: z + dir[1] * from,
         vx: cos(b) * v,
         vy: rand(4, 9),
         vz: sin(b) * v,
@@ -6441,7 +6476,7 @@ class View {
       for (const c of bursts) f = max(f, 1.1 * (1 - Math.hypot(x - c[0], z - c[2]) / 4.5)); // 靜止起火
       if (f < 0.05) continue;
       const wave = 0.8 + 0.2 * sin(U.uTime.value * 8 + i * 2.4),
-        tall = (1.2 + 5.2 * f) * wave * CONFIG.effects.flameHeight,
+        tall = (1.2 + 5.2 * f) * wave * CONFIG.effects.flameHeight * (1 - 0.75 * this.cool),
         wide = 0.55 + 0.8 * min(1, f);
       o.position.set(x + sin(i * 7.3) * 0.7, -4.3, z + cos(i * 5.1) * 0.7);
       o.rotation.set(0, i, 0);
@@ -6533,7 +6568,8 @@ class View {
   }
 
   // intro：{ time, blend }，blend 0 = 第一人稱，1 = 遊玩視角
-  frame(dt, { intro, menu } = {}) {
+  frame(dt, { intro, menu, brief } = {}) {
+    // brief：開局示範要畫的位置，沒有就不畫
     const U = this.U,
       t = (U.uTime.value += dt),
       L = CONFIG.light,
@@ -6562,6 +6598,8 @@ class View {
         tint: '#ff8a2a',
       });
     }
+    this.cool += ((this.host?.cool ? 1 : 0) - this.cool) * (1 - Math.exp(-dt * 4));
+    this.season?.draw(t);
     if (me) this.drawGoo();
     this.drawFlames();
     for (const p of [this.smoke, this.sparks, this.oil]) p.update(dt);
@@ -6593,6 +6631,7 @@ class View {
     r.setViewport(0, 0, this.w, this.h);
     r.clear();
     r.render(this.scene, C);
+    this.showcase.render(r, dt, !!brief, brief);
   }
   // 世界座標 → 畫面像素
   toScreen(x, y, z) {
@@ -6754,6 +6793,11 @@ function playSound(e) {
     tone(620, 260, 0.25, 0.12);
   }
   if (e.type === 'scald') burst(4200, 0.6, 0.35);
+  if (e.type === 'circle') {
+    tone(660, 990, 0.25, 0.22, 'triangle');
+    tone(990, 1320, 0.4, 0.14);
+  }
+  if (e.type === 'shake') for (let i = 0; i < 4; i++) setTimeout(() => burst(9000, 0.07, 0.35), i * 130);
   if (e.type === 'tick') tone(880, 860, 0.08, 0.18);
   if (e.type === 'end') {
     tone(1320, 1300, 0.5, 0.25);
@@ -6763,12 +6807,474 @@ function playSound(e) {
 }
 
 /* ══════════════════════════════════════════════════════════════
+   灑調味料：倒數前幾秒，烤網中間出現圓圈，最後一秒灑下調味料。純粹好玩，不影響分數
+   落在誰身上只由主機（或單人的自己）判斷，再告訴大家「黏在第幾個三角面」，所以每個人看到的都一樣
+   ══════════════════════════════════════════════════════════════ */
+const GRAINS = {
+  // 每種調味料的樣子：geo 一顆的形狀、tints 顏色、size 大小的變化範圍
+  鹽: {
+    geo: () => new THREE.BoxGeometry(0.2, 0.15, 0.18),
+    tints: ['#ffffff', '#f6f3ee', '#e9eef2'],
+    size: [0.6, 1.25],
+  },
+  白芝麻: {
+    geo: () => {
+      const g = new THREE.SphereGeometry(0.12, 8, 6),
+        p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) / 0.12;
+        p.setXYZ(i, x * 0.23, p.getY(i) * 0.6, p.getZ(i) * (1.05 - 0.45 * x));
+      }
+      g.computeVertexNormals();
+      return g;
+    },
+    tints: ['#fff3d6', '#f8e4b8', '#f2d9a4', '#fffaf0'],
+    size: [0.85, 1.15],
+  },
+  蔥: {
+    geo: () => {
+      const o = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 12, 1, true),
+        i = new THREE.CylinderGeometry(0.21, 0.21, 0.26, 12, 1, true),
+        t = new THREE.RingGeometry(0.21, 0.34, 12),
+        g = new THREE.BufferGeometry(),
+        pos = [],
+        nor = [];
+      t.rotateX(-PI / 2).translate(0, 0.13, 0);
+      for (const [k, s] of [
+        [o, 1],
+        [i, -1],
+        [t, 1],
+      ]) {
+        const q = k.toNonIndexed();
+        for (let v = 0; v < q.attributes.position.count; v++) {
+          pos.push(...[0, 1, 2].map((d) => q.attributes.position.array[v * 3 + d]));
+          nor.push(...[0, 1, 2].map((d) => q.attributes.normal.array[v * 3 + d] * s));
+        }
+      }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      return g;
+    },
+    tints: ['#5fae35', '#3f8f2c', '#8ccf55', '#c9e79a', '#2f7a2a'],
+    size: [0.7, 1.15],
+    both: true,
+  },
+  彩色巧克力米: {
+    geo: () => new THREE.CapsuleGeometry(0.085, 0.36, 3, 7).rotateZ(PI / 2),
+    tints: ['#ff4f79', '#ffd23e', '#36b7f0', '#6fd052', '#ff8a2a', '#a566e0', '#ffffff'],
+    size: [0.85, 1.1],
+  },
+};
+const FALL = 0.5; // 一顆從空中落到烤網的秒數
+
+class Season {
+  constructor(view, food) {
+    const T = CONFIG.topping,
+      K = GRAINS[food.topping];
+    Object.assign(this, {
+      view,
+      on: !!(T.enabled && K),
+      clock: -1,
+      drops: [],
+      stuck: [],
+      made: 0,
+      spare: [],
+      spot: null,
+    });
+    if (!this.on) return;
+    this.kind = K;
+    this.total = Math.round(T.amounts[food.topping] * T.amount);
+    this.mesh = new THREE.InstancedMesh(
+      K.geo(),
+      new THREE.MeshStandardMaterial({
+        roughness: 0.4,
+        emissive: '#ffffff',
+        emissiveIntensity: 0.06,
+        side: K.both ? THREE.DoubleSide : THREE.FrontSide,
+      }),
+      max(1, this.total),
+    );
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+    this.mesh.setColorAt(0, color('#ffffff'));
+    const flat = (geo, opacity) => {
+        const m = new THREE.Mesh(
+          geo,
+          new THREE.MeshBasicMaterial({
+            color: T.color,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+            toneMapped: false,
+          }),
+        );
+        m.rotation.x = -PI / 2;
+        m.position.y = 0.05;
+        m.visible = false;
+        m.full = opacity;
+        return m;
+      },
+      R = T.radius;
+    this.ring = flat(new THREE.RingGeometry(R - 0.28, R, 64), 0.95);
+    this.pad = flat(new THREE.CircleGeometry(R, 64), 0.16);
+    this.fill = flat(new THREE.CircleGeometry(R, 64), 0.22);
+    this.spare = [this.mesh, this.ring, this.pad, this.fill];
+    for (const m of this.spare) view.scene.add(m);
+    this.o = new THREE.Object3D();
+    this.up = new THREE.Vector3(0, 1, 0);
+    this.n = new THREE.Vector3();
+    this.q = new THREE.Quaternion();
+    this.tints = K.tints.map(color);
+  }
+  dispose() {
+    for (const m of this.spare) {
+      this.view.scene.remove(m);
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+  }
+  // 倒數進入最後幾秒時呼叫一次
+  begin() {
+    if (!this.on || this.clock >= 0) return;
+    this.clock = 0;
+    playSound({ type: 'circle' });
+  }
+  grain() {
+    const K = this.kind;
+    return { tint: pick(this.tints), size: rand(...K.size), turn: rand(0, 6.3), tip: rand(-0.25, 0.25) };
+  }
+  // host 有值 = 由這一台判斷落在誰身上
+  update(dt, host) {
+    if (this.clock < 0) return;
+    const T = CONFIG.topping,
+      before = this.clock,
+      c = (this.clock += dt),
+      f = c - T.circleSeconds;
+    if (before < T.circleSeconds && f >= 0) playSound({ type: 'shake' });
+    if (f > 0)
+      for (const all = this.total * clamp(f / max(0.1, T.fallSeconds - FALL)); this.made < all; this.made++) {
+        // 越靠近中間灑得越多
+        let r = 9;
+        while (r > 1) r = abs(sqrt(-2 * Math.log(1 - Math.random())) * 0.45);
+        const a = rand(0, 2 * PI);
+        this.drops.push({
+          ...this.grain(),
+          x: cos(a) * r * T.radius,
+          z: sin(a) * r * T.radius,
+          t: 0,
+          spin: rand(4, 14),
+        });
+      }
+    const hits = new Map();
+    this.drops = this.drops.filter((d) => {
+      d.t += dt;
+      if (d.t < FALL) return true;
+      if (d.past) return d.t < FALL + 0.35; // 沒接到的，從烤網的洞掉下去
+      if (!host) return !(d.past = true) || !this.view.host.players.some((p) => separationPoint(p.hull, d.x, d.z));
+      const hit = this.land(host, d.x, d.z);
+      if (hit) {
+        if (!hits.has(hit.p)) hits.set(hit.p, []);
+        hits.get(hit.p).push(hit.tri);
+        return false;
+      }
+      return (d.past = true);
+    });
+    for (const [p, at] of hits) p.events.push({ type: 'topping', at });
+  }
+  // (x, z) 正上方往下看，最先碰到哪塊食材的哪個三角面
+  land(host, x, z) {
+    let best = null,
+      high = -9;
+    for (const p of host.players) {
+      const { position: o, index: I, center: c, look } = p.body,
+        far = Math.hypot(...look.half) * 1.5;
+      if (abs(c[0] - x) > far || abs(c[2] - z) > far) continue;
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t] * 3,
+          b = I[t + 1] * 3,
+          k = I[t + 2] * 3,
+          ax = o[a] - x,
+          az = o[a + 2] - z,
+          bx = o[b] - x,
+          bz = o[b + 2] - z,
+          kx = o[k] - x,
+          kz = o[k + 2] - z,
+          u = bz * kx - bx * kz,
+          v = kz * ax - kx * az,
+          w = az * bx - ax * bz;
+        if (u < 0 || v < 0 || w < 0 || u + v + w < 1e-6) continue;
+        const y = (u * o[a + 1] + v * o[b + 1] + w * o[k + 1]) / (u + v + w);
+        if (y > high) {
+          high = y;
+          best = { p, tri: t / 3 };
+        }
+      }
+    }
+    return best;
+  }
+  // 主機說：這些三角面上黏了調味料
+  stick(piece, list) {
+    if (!this.on) return;
+    for (const tri of list)
+      if (this.stuck.length < this.total && tri * 3 + 2 < piece.body.index.length)
+        this.stuck.push({ ...this.grain(), piece, tri });
+  }
+  draw(t) {
+    if (!this.on) return;
+    const { o, n, q, up, mesh, clock: c } = this,
+      T = CONFIG.topping,
+      f = c - T.circleSeconds,
+      on = c >= 0 && f < T.fallSeconds + 0.3,
+      fade = on ? min(1, c * 5, (T.fallSeconds + 0.3 - f) * 3) : 0;
+    for (const m of [this.ring, this.pad, this.fill]) {
+      m.visible = on;
+      m.material.opacity = m.full * fade * (m === this.ring ? 0.8 + 0.2 * sin(t * 9) : 1);
+    }
+    this.fill.scale.setScalar(clamp(c / T.circleSeconds, 0.001, 1)); // 圓圈慢慢填滿，滿了就灑
+    let i = 0;
+    const put = (g) => {
+      o.scale.setScalar(g.size);
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      mesh.setColorAt(i++, g.tint);
+    };
+    for (const d of this.drops) {
+      const k = d.t / FALL;
+      o.position.set(d.x, d.past ? -14 * (d.t - FALL) : 18 * (1 - k * k) + 0.6, d.z);
+      o.rotation.set(d.turn + d.t * d.spin, d.turn, d.t * d.spin);
+      put(d);
+    }
+    for (const s of this.stuck) {
+      const { body, mesh: m } = s.piece,
+        p = body.position,
+        I = body.index,
+        v = [0, 1, 2].map((k) => I[s.tri * 3 + k] * 3),
+        e = (k, d) => p[v[k] + d];
+      if (!m.visible) continue;
+      const ux = e(1, 0) - e(0, 0),
+        uy = e(1, 1) - e(0, 1),
+        uz = e(1, 2) - e(0, 2),
+        wx = e(2, 0) - e(0, 0),
+        wy = e(2, 1) - e(0, 1),
+        wz = e(2, 2) - e(0, 2);
+      n.set(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx).normalize();
+      o.position
+        .set((e(0, 0) + e(1, 0) + e(2, 0)) / 3, (e(0, 1) + e(1, 1) + e(2, 1)) / 3, (e(0, 2) + e(1, 2) + e(2, 2)) / 3)
+        .addScaledVector(n, 0.05)
+        .multiply(m.scale)
+        .add(m.position);
+      o.quaternion.setFromUnitVectors(up, n).multiply(q.setFromEuler(SPIN.set(s.tip, s.turn, s.tip)));
+      put(s);
+    }
+    mesh.count = i;
+    mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+  }
+}
+const SPIN = new THREE.Euler();
+// 點是不是在凸多邊形裡面
+function separationPoint(hull, x, z) {
+  let s = 0;
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i],
+      b = hull[(i + 1) % hull.length],
+      c = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
+    if (c && s && sign(c) !== s) return false;
+    if (c) s = sign(c);
+  }
+  return true;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   開局示範：把這張訂單「完美烤好」的樣子，做成 3D 放在畫面中間慢慢轉
+   要看內芯熟度的牛肉會切開，直接看到裡面的顏色
+   ══════════════════════════════════════════════════════════════ */
+class Showcase {
+  constructor(view) {
+    this.view = view;
+    this.scene = new THREE.Scene();
+    this.cam = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+    this.spare = [];
+    this.fade = 0;
+    const key = new THREE.DirectionalLight('#fff0d8', 2.6),
+      back = new THREE.DirectionalLight('#ffb070', 1.5);
+    key.position.set(-5, 9, 8);
+    back.position.set(6, 5, -8);
+    this.scene.add(new THREE.HemisphereLight('#fff2e0', '#7a4a34', 1.5), key, back);
+    this.table = new THREE.Group();
+    this.scene.add(this.table);
+    const veil = new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { a: { value: 0 } },
+      vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=vec4(position.xy,0.,1.); }',
+      fragmentShader:
+        'varying vec2 p; uniform float a; void main(){ gl_FragColor=vec4(.035,.014,.01,a*(.76-.24*smoothstep(.5,1.3,length(p)))); }',
+    });
+    this.veil = new THREE.Scene();
+    this.dark = veil.uniforms.a;
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veil);
+    quad.frustumCulled = false;
+    this.veil.add(quad);
+  }
+  clear() {
+    for (const m of this.spare) {
+      m.removeFromParent();
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+    this.spare = [];
+  }
+  // 換成另一張訂單
+  set(food, order) {
+    if (this.food === food && this.order === order) return;
+    this.clear();
+    Object.assign(this, { food, order });
+    const body = createBody(food),
+      heat = new Cooking(food, body),
+      v = (value) => ({ value }),
+      keep = (m, to = this.table) => {
+        to.add(m);
+        this.spare.push(m);
+        return m;
+      };
+    // 完美的狀態：每一面都是目標上色值，內芯是目標熟度
+    heat.faces.forEach((zones, i) => zones.forEach((z) => (z.value = order.surface?.[i] ?? food.goldenValue)));
+    heat.setCore(order.core ?? 0);
+    if (food.special.includes('膨脹')) heat.puff = heat.shape = 0.85;
+    if (food.special.includes('階段制')) heat.specials.forEach((s) => s.tick(heat, 0));
+    body.droop = food.skewer ? 0.12 : 0;
+    for (let i = 0; i < 2; i++) {
+      body.reshape(heat.shapeProgress);
+      if (body.skewer) body.moveTo(0, 0);
+      else if (body.place) body.place(1);
+      else {
+        body.p.set(body.restNow.map((v, k) => (k % 3 === 1 ? v + 20 : v)));
+        body.match(body.whole, 12);
+        body.groups.forEach((g) => body.match(g, 12));
+        body.skin();
+      }
+    }
+    heat.paint();
+    const P = body.position,
+      lo = [1e3, 1e3, 1e3],
+      hi = [-1e3, -1e3, -1e3];
+    for (let i = 0; i < P.length; i++) {
+      lo[i % 3] = min(lo[i % 3], P[i]);
+      hi[i % 3] = max(hi[i % 3], P[i]);
+    }
+    const mid = lo.map((a, k) => (a + hi[k]) / 2);
+    for (let i = 0; i < P.length; i++) P[i] -= [mid[0], lo[1], mid[2]][i % 3];
+    const size = hi.map((a, k) => a - lo[k]);
+    const U = {
+      ...this.view.U,
+      uGold: v(food.goldenValue),
+      uBurn: v(food.burnLimit),
+      uHeat: v(0.12),
+      uGlow: v(0),
+      uOwner: v(color('#000000')),
+      uRim: v(0.5),
+      uMarks: v(0),
+      uCutCore: v(order.core ?? 1),
+      uCutBox: v(new THREE.Vector3(size[1] / 2, size[1] / 2, size[2] / 2)),
+    };
+    this.cut = !!body.look.cut;
+    const halves = this.cut ? [-1, 1] : [0];
+    for (const s of halves) {
+      const at = P.slice();
+      if (s) for (let i = 0; i < at.length; i += 3) if (at[i] * s < 0) at[i] = 0; // 切開：超過切口的點全部壓平在切面上
+      const geo = new THREE.BufferGeometry(),
+        put = (n, a, k) => geo.setAttribute(n, new THREE.BufferAttribute(a, k));
+      put('position', at, 3);
+      put('browning', body.browning, 1);
+      put('doneness', body.doneness, 1);
+      put('part', body.part, 1);
+      put('rest', body.rest, 3);
+      put('prm', body.param, 3);
+      put('normal', body.smoothNormals(at, body.index), 3);
+      geo.setIndex(new THREE.BufferAttribute(body.index, 1));
+      const m = keep(new THREE.Mesh(geo, foodMaterial(food, body.look, { ...U, uCut: v(s) }, this.cut)));
+      m.frustumCulled = false;
+      if (s) {
+        m.position.set(s * size[2] * 0.53, 0, size[0] * 0.17);
+        m.rotation.y = s * 1.2;
+      }
+    }
+    const wide = this.cut ? size[2] * 1.12 : Math.hypot(size[0], size[2]) / 2;
+    if (food.skewer) {
+      const k = keep(
+        new THREE.Mesh(
+          new THREE.CylinderGeometry(0.13, 0.13, 14, 6),
+          new THREE.MeshStandardMaterial({ color: '#dcb67c', roughness: 0.8 }),
+        ),
+      );
+      k.rotation.x = PI / 2;
+      k.position.set(0, food.skewer.height - lo[1], 5);
+    } else {
+      const R = wide + 0.45,
+        plate = keep(
+          new THREE.Mesh(
+            new THREE.LatheGeometry(
+              [
+                [0, -0.1],
+                [R * 0.72, -0.1],
+                [R * 0.8, -0.02],
+                [R, 0.28],
+                [R * 1.02, 0.24],
+                [R * 0.82, -0.3],
+                [0, -0.3],
+              ].map(([x, y]) => new THREE.Vector2(x, y)),
+              48,
+            ),
+            new THREE.MeshStandardMaterial({ color: '#3b3e47', roughness: 0.5, side: THREE.DoubleSide }),
+          ),
+        );
+      plate.position.y = -0.02;
+    }
+    this.radius = wide + (food.skewer ? 1.3 : 0.5);
+    this.tall = size[1];
+    this.spin = !this.cut && !food.skewer && !body.look.opens;
+    this.time = 0;
+  }
+  // box：示範要畫在畫面的哪一塊（像素）
+  render(r, dt, show, box) {
+    this.fade = clamp(this.fade + (show ? dt * 5 : -dt * 5));
+    if (!this.fade || !this.food) return;
+    this.dark.value = this.fade;
+    r.render(this.veil, this.cam);
+    if (!show || !box?.w) return;
+    const t = (this.time += dt),
+      e = 1 - pow(1 - min(1, t * 2.4), 3),
+      [W, H] = [box.w, box.h],
+      R = this.radius,
+      D = (max(R, (R * 0.62 + this.tall * 0.55) * min(1, W / H)) / Math.tan((14 * PI) / 180)) * 1.06 * max(1, H / W),
+      a = 0.62;
+    this.table.rotation.y = this.spin ? t * 1.25 - 0.5 : (this.cut ? 0.28 : 0.45) * sin(t * 1.4);
+    this.table.scale.setScalar(0.6 + 0.4 * e);
+    const C = this.cam;
+    C.aspect = W / H;
+    C.near = D * 0.3;
+    C.far = D * 3;
+    C.updateProjectionMatrix();
+    C.position.set(0, sin(a) * D + this.tall * 0.42, cos(a) * D);
+    C.lookAt(0, this.tall * 0.42, 0);
+    C.updateMatrixWorld();
+    r.setViewport(box.x, this.view.h - box.y - H, W, H);
+    r.setScissor(box.x, this.view.h - box.y - H, W, H);
+    r.setScissorTest(true);
+    r.clearDepth();
+    r.render(this.scene, C);
+    r.setScissorTest(false);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
    第 10 區：多人連線（PeerJS，主機權威）
    鐵則：只有主機跑 HostSim 的物理和加熱。其他人（客人）只做兩件事：
      1. 把自己的操作傳給主機   2. 把主機傳來的狀態畫出來
    檔案裡的順序：打包狀態 → MirrorHost（客人畫面用的「鏡子」）→ net（房間與訊息）
    ══════════════════════════════════════════════════════════════ */
-const NET_VERSION = 2; // 訊息格式的版本。兩邊不同就不能一起玩
+const NET_VERSION = 3; // 訊息格式的版本。兩邊不同就不能一起玩
 
 // ---- 把一局的狀態壓成很小的一包數字，每秒傳約 18 次
 class Packer {
@@ -7486,13 +7992,12 @@ const net = {
     this.log = [];
     this.due = this.count = 0;
     this.announce();
-    const { food, order, customer, quote } = game;
+    const { food, order, customer } = game;
     this.send({
       t: 'start',
       food: food.id,
       order: food.orders.indexOf(order),
       customer: customer.id,
-      quote,
       members: this.members,
     });
   },
@@ -7569,11 +8074,14 @@ const net = {
       'spray',
       'blown',
       'drip',
+      'topping',
     ];
     if (!types.includes(e?.type)) return null;
     const out = { type: e.type },
       most = { speed: 60, firmness: 1, power: 2, count: 4, x: 40, z: 40, range: 40, angle: 180, hits: 4 };
     for (const k in most) if (k in e) out[k] = number(e[k], -most[k], most[k]);
+    if (e.type === 'topping')
+      out.at = (Array.isArray(e.at) ? e.at : []).slice(0, 300).map((v) => number(v, 0, 65535) | 0);
     if (e.dir) out.dir = [0, 1].map((i) => number(e.dir[i], -1, 1));
     return [number(t, 0, 1e6), id, out];
   },
@@ -8187,11 +8695,10 @@ const game = {
             : others,
       );
     this.order = this.food.orders.find((o) => o.name === orderName) ?? pick(this.food.orders);
-    // 只有寫在這張訂單 says 裡的動物會來點，盡量不要連續兩局同一隻
-    const eaters = CONFIG.customers.filter((c) => this.order.says?.[c.id]),
+    // 結算時是哪一隻動物來吃：看 CONFIG.customers 的 eats，盡量不要連續兩局同一隻
+    const eaters = CONFIG.customers.filter((c) => c.eats === 'all' || c.eats.includes(this.food.id)),
       fresh = eaters.filter((c) => c !== this.customer);
     this.customer = pick(fresh.length ? fresh : eaters.length ? eaters : CONFIG.customers);
-    this.quote = pick(this.order.says?.[this.customer.id] ?? [this.order.name]);
     // 主機模擬：單人時只有自己一塊肉，測試模式再加上 bot，用的是同一套物理
     const look = CONFIG.players.list,
       specs = net.role ? net.specs : [{ ...look[0], bot: null }];
@@ -8268,14 +8775,13 @@ const game = {
     return specs.map((s) => ({ ...s, food: this.food, order: this.order }));
   }, // 同一局每個人的食材和訂單都一樣，才公平
   // 客人：照主機給的食材和訂單開局。這裡建立的是只負責顯示的 MirrorHost
-  startMirror({ food, order, customer, quote }) {
+  startMirror({ food, order, customer }) {
     if (!CONFIG.foods.some((f) => f.id === food && f.orders[order]) || !CONFIG.customers.some((c) => c.id === customer))
       throw new Error('看不懂的訂單');
     this.lab = null;
     this.food = CONFIG.foods.find((f) => f.id === food);
     this.order = this.food.orders[order];
     this.customer = CONFIG.customers.find((c) => c.id === customer);
-    this.quote = String(quote).slice(0, 60);
     this.host = new MirrorHost(this.sameOrder(net.specs), net.slot);
     this.beginRound(net.slot);
     this.afterReady();
@@ -8299,7 +8805,8 @@ const game = {
     controls.reset();
     this.timeLeft = CONFIG.round.seconds;
     this.ready = CONFIG.round.readySeconds;
-    this.failTime = 0;
+    this.failTime = this.showTime = 0;
+    this.final = null;
     this.showOrder();
   },
   // 右上角和結算畫面的按鈕文字，依單人、測試、連線而不同
@@ -8416,6 +8923,7 @@ const game = {
       )
         playSound({ type: 'tick' });
     }
+    this.runTopping(dt, null);
     this.playEvents();
     if (this.state === 'play') {
       this.sizzleNow();
@@ -8516,8 +9024,10 @@ const game = {
       playSound({ type: 'tick' });
     const { me, host } = this;
     Object.assign(me.input, this.myInput());
+    if (this.topping) host.turnOff();
     this.frameNo++;
-    host.step(dt, true);
+    host.step(dt, this.timeLeft > 0);
+    this.runTopping(dt, host);
     this.playEvents();
     this.sizzleNow();
     net.afterStep(dt);
@@ -8525,7 +9035,32 @@ const game = {
     if (this.frameNo % 6 === 0) this.updateHud();
     // 滑落等失敗狀況：讓玩家看到掉下去，再進入結算
     if (net.role ? host.players.every((p) => p.bot || p.heat.failed) : this.cooking.failed) this.failTime += dt; // 連線時，要全部的真人都滑落才提早結束
-    if (this.timeLeft === 0 || this.failTime > 1.5) this.finish();
+    if (this.timeLeft === 0) {
+      // 成績在倒數到 0 的那一刻就定下來，之後只是看調味料灑好的樣子
+      this.final ??= new Map(host.settle().map((r, i) => [host.players[i].id, r]));
+      this.showTime += dt;
+      if (this.showTime >= (this.view.season.on ? CONFIG.topping.showSeconds : 0)) this.finish();
+    } else if (this.failTime > 1.5) this.finish();
+  },
+
+  // 灑調味料：最後幾秒。toppingLead 是圓圈出現到結束的秒數
+  get toppingLead() {
+    return this.view.season?.on ? CONFIG.topping.circleSeconds + CONFIG.topping.fallSeconds : 0;
+  },
+  get topping() {
+    return this.state === 'play' && !this.lab?.endless && this.timeLeft <= this.toppingLead && this.toppingLead > 0;
+  },
+  runTopping(dt, host) {
+    const s = this.view.season;
+    if (this.topping) s.begin();
+    s.update(dt, host);
+  },
+  // 提早結束（測試模式的「結算」、起鍋）：直接跳到灑調味料
+  wrapUp() {
+    if (this.state !== 'play') return;
+    if (this.lab) this.lab.endless = false;
+    if (this.toppingLead) this.timeLeft = min(this.timeLeft, this.toppingLead);
+    else this.finish();
   },
 
   // 動作鍵：平常顯示蓄力，被壓住或被擠住時變成計數進度條。骰子牛平常沒有按鈕，被擠住時才出現
@@ -8548,17 +9083,16 @@ const game = {
       : tr(food.juice && !me.shots ? '噴完了' : food.action || '翻面');
   },
 
-  // 開局說明：動物用自己的話點餐，再加一句招式。文字都寫在 CONFIG 的食材設定表
+  // 開局說明：完美烤好的 3D 示範，加上一句熟度、一句招式。文字都寫在 CONFIG 的食材設定表
   showOrder() {
-    const { order, food, customer } = this;
-    $('want').textContent = tr(order.hint ?? order.name);
-    $('briefName').textContent = tr('{0}想吃{1}', tr(customer.name), tr(food.name));
-    $('briefHow').replaceChildren(
-      ...tr(this.quote)
-        .match(/[^，。！？]+[，。！？]*/g)
-        .map((t) => Object.assign(document.createElement('span'), { textContent: t })),
-    ); // 盡量在標點後面換行
-    $('briefFace').innerHTML = $('face').innerHTML = drawCustomer(customer.id, 'wait');
+    const { order, food } = this;
+    this.view.showcase.set(food, order);
+    $('want').textContent = tr(order.name);
+    $('briefName').replaceChildren(
+      Object.assign(document.createElement('small'), { textContent: tr(food.name) }),
+      tr(order.name),
+    );
+    $('briefHow').textContent = tr(order.goal);
     $('briefMove').textContent = tr(food.move) + (this.host.players.length > 1 ? tr(food.versus) : '');
     $('count').textContent = Math.ceil(this.ready);
     $('keys').textContent = tr(
@@ -8589,7 +9123,13 @@ const game = {
       now = c.scaldTime > 0 ? c.scaldTemp : c.temp;
     if (now) this.lastTemp = now;
     else if (this.state !== 'play') this.lastTemp = 0;
-    $('temp').textContent = this.me.under ? tr('離開烤網') : this.lastTemp ? `${Math.round(this.lastTemp)}°C` : '';
+    $('temp').textContent = this.topping
+      ? tr('關火了')
+      : this.me.under
+        ? tr('離開烤網')
+        : this.lastTemp
+          ? `${Math.round(this.lastTemp)}°C`
+          : '';
     $('temp').classList.toggle('up', !this.me.under && (press > 0 || c.fire > 0 || c.scaldTime > 0));
     // 自己的食材走到搖桿或按鈕底下時，把它們變淡，才看得到自己
     const [x, y] = this.view.toScreen(...this.body.center);
@@ -8606,8 +9146,10 @@ const game = {
   get alert() {
     const { host, me } = this,
       n = host.above(me).length;
+    if (this.timeLeft === 0) return tr('時間到！');
     if (n) return tr('被 {0} 塊壓住了，狂按翻轉！', n);
     if (host.stuckTo(me).length) return tr('黏住了，連按「掙脫」分開！');
+    if (this.topping) return tr('快擠進圈圈！要灑{0}了', tr(this.food.topping));
     if (host.tapsNeeded(me)) return tr('被擠住了，連按「掙脫」跳出去！');
     if (me.under) return tr('疊在別人上面，底面不會熟');
     if (me.knock) return tr('被撞飛了！');
@@ -8618,7 +9160,11 @@ const game = {
     if (this.state !== 'play' && !(results && this.state === 'ready')) return; // 結算這一刻的熟度，之後就不再改變（規則寫在 HostSim.settle）
     const { food, order, customer } = this,
       players = this.host.players,
-      all = results ? players.map((p) => results.find((k) => k.id === p.id).r) : this.host.settle(),
+      all = results
+        ? players.map((p) => results.find((k) => k.id === p.id).r)
+        : this.final
+          ? players.map((p) => this.final.get(p.id))
+          : this.host.settle(),
       r = all[players.indexOf(this.me)],
       pct = (n) => Math.round(n * 100);
     if (!results) net.endRound(all);
@@ -8719,7 +9265,9 @@ const game = {
     this.fitScreen();
     this.step(dt);
     const playing = this.state === 'play' || this.state === 'ready';
+    const b = this.state === 'ready' ? $('briefStage').getBoundingClientRect() : null;
     this.view.frame(dt, {
+      brief: b && { x: b.left, y: b.top, w: b.width, h: b.height },
       menu: this.state === 'menu',
       intro:
         this.state === 'menu'
@@ -8883,7 +9431,7 @@ try {
       openClam: test && $('labOpen').checked,
     });
   };
-  $('finish').onclick = () => game.finish();
+  $('finish').onclick = () => game.wrapUp();
   $('mute').onclick = $('menuMute').onclick = () => {
     initSound();
     setMuted(!muted);
@@ -8893,7 +9441,7 @@ try {
     }
   };
   $('serve').hidden = !CONFIG.round.allowEarlyServe;
-  $('serve').onclick = () => game.finish();
+  $('serve').onclick = () => game.wrapUp();
   window.GAME = game;
   Object.assign(game, { HostSim, MirrorHost, BOTS, labels, arena, fireField, separation, net, pack: packState }); // 方便在瀏覽器主控台除錯
   game.toMenu(); // 一打開：烤網和肉的特寫，加上開始選單
